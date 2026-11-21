@@ -2,8 +2,10 @@
 # Verify the FDS 6.7.7 build with ONE FDS+Evac guide example deck
 # (e.g. evac_example2*.fds; GPL, kept outside the repo).
 # Submit BY HAND from the hpc directory, after `jutil env activate -p cias-7`:
-#   sbatch -n NMPI -t 00:30:00 smoke_test.sbatch /path/to/evac_example2.fds [NMPI]
+#   sbatch -n NMPI -t 00:30:00 smoke_test.sbatch /path/to/evac_example2.fds [NMPI] [FROM]
 # NMPI = MPI processes = number of fire meshes in the deck (default 1).
+# FROM = optional name of a finished smoke-* run directory whose evacuation
+# files (.xyz, .eff, .fed) are copied in first; its CHID must equal this deck's.
 # Partition: TO CONFIRM with `sinfo`; override with sbatch -p <name>.
 #SBATCH --job-name=fds677-smoke
 #SBATCH --account=ias-7
@@ -18,8 +20,9 @@ HPC_DIR="${HPC_DIR:-$SLURM_SUBMIT_DIR}"
 # shellcheck source=fds677_common.sh
 . "$HPC_DIR/fds677_common.sh"
 
-DECK="${1:?usage: sbatch smoke_test.sbatch DECK.fds [NMPI]}"
+DECK="${1:?usage: sbatch smoke_test.sbatch DECK.fds [NMPI] [FROM]}"
 NMPI="${2:-${SLURM_NTASKS:-1}}"
+FROM="${3:-}"
 [ -f "$DECK" ] || die "deck not found: $DECK"
 require_project
 [ -x "$FDS_BIN" ] || die "binary missing: $FDS_BIN (run setup_fds677_jsc.sh)"
@@ -32,6 +35,10 @@ export OMP_NUM_THREADS=1
 CHID="$(chid_of "$DECK")"
 DIR="$RUNS_BASE/smoke-$(basename "$DECK" .fds)-$SLURM_JOB_ID"
 mkdir -p "$DIR"
+if [ -n "$FROM" ]; then
+  [ -d "$RUNS_BASE/$FROM" ] || die "FROM run not found: $RUNS_BASE/$FROM"
+  rsync -a --exclude='*.out' --exclude='*.stdout' --exclude='*.fds' "$RUNS_BASE/$FROM/" "$DIR/"
+fi
 cp "$DECK" "$DIR/"
 cd "$DIR"
 echo "build: $(sed -n 's/^git describe: //p' "$FDS_MANIFEST")"

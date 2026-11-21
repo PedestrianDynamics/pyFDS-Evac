@@ -69,6 +69,12 @@ sha256_of() { sha256sum "$1" | cut -d' ' -f1; }
 # FDS exits 0 on input errors and on a stop file, so the exit status
 # alone proves nothing. Success = the STOP line is in the .out file and
 # no "Numerical Instability" appears in the .out file or the job log.
+# Flags are read from the &MISC namelist only: text outside namelists is a
+# comment in FDS (the guide decks list every step flag in their header).
+misc_flag() {   # misc_flag <deck> <FLAG>: true if &MISC sets FLAG=.TRUE.
+  awk '/^&MISC/{f=1} f{print} f&&/\//{f=0}' "$1" | grep -qiE "$2 *= *\.TRUE\."
+}
+
 chid_of() {
   local c
   c=$(grep -io "CHID *= *'[^']*'" "$1" | head -1 | sed "s/.*'\(.*\)'/\1/")
@@ -76,8 +82,10 @@ chid_of() {
   echo "$c"
 }
 
-judge_run() {   # judge_run <rundir> <chid> [<joblog>]
-  local dir="$1" chid="$2" log="${3:-}" out="$1/$2.out" rc=0
+# MC mode (EVACUATION_MC_MODE=.TRUE.) writes CHID_evmc.* instead of CHID.*;
+# pass the suffix "_evmc" as the 4th argument for such a run.
+judge_run() {   # judge_run <rundir> <chid> [<joblog>] [<suffix>]
+  local dir="$1" chid="$2" log="${3:-}" out="$1/$2${4:-}.out" rc=0
   [ -f "$out" ] || { echo "FAIL: $out does not exist" >&2; return 1; }
   if ! grep -q 'STOP: FDS completed successfully' "$out"; then
     echo "FAIL: no 'STOP: FDS completed successfully' in $out; last lines:" >&2

@@ -1,9 +1,9 @@
 # FDS 6.7.7 + C/VM2 ballroom on JURECA: command sequence (#808)
 
-Every command is run by hand. Nothing here has been run: JURECA was not
-reachable and there is no FDS on the machine where the scripts were
-written. Stop at the first failed check. Do not submit anything
-(`--go`) without your own go-ahead.
+Every command is run by hand. The build, the A -> B -> C step chain and
+the fetch script were run on JURECA with the FDS+Evac guide decks; the
+ballroom decks themselves have not been run. Stop at the first failed
+check. Do not submit anything (`--go`) without your own go-ahead.
 
 The existing FDS 6.10.1 build is not touched: FDS 6.7.7 lives in
 `$PROJECT/$USER/fds-6.7.7`, runs in `$PROJECT/$USER/fds-evac-runs/cvm2-ballroom/`,
@@ -43,10 +43,10 @@ Binary: `Build/mpi_gnu_linux_64/fds_mpi_gnu_linux_64`.
 | Partition (`dc-cpu` is a guess) | `#SBATCH --partition` in both `.sbatch`; `--partition` of the submit script | `sinfo -s`; check max wall time and cores per node (`NMPI` must fit one node, `--nodes=1`) |
 | `srun --mpi=` plugin | env `SRUN_MPI` (empty = site default) | `srun --mpi=list`; set e.g. `export SRUN_MPI=pspmix` only if plain `srun` fails |
 | Outbound access from login node to github.com | setup step 1 | else clone on the laptop and rsync the whole directory incl. `.git` to `$PROJECT/$USER/fds-6.7.7` |
-| Evac meshes and MPI ranks | the evac deck | guide §8.1: how the evacuation mesh is attached to a rank when `NMPI` equals the number of fire meshes (`MPI_PROCESS` on the evac `&MESH`) |
-| Files read by `EVACUATION_MC_MODE` | `rsync --exclude` list in `run_ballroom.sbatch` | guide §9.2; the copy keeps everything except slices, boundary, 3D, particle data, `.out`, `_evac.csv` |
-| Seed of an MC repeat | the MC deck | guide §8: confirm repeats differ (compare `_evac.csv` of run01 and run02) |
-| Wall times (`--wall-*`, defaults 2 h, 24 h, 12 h) | submit script | guesses; measure with the smoke test and the fire-only test |
+| Processes per step | measured in the smoke tests | A (`EVACUATION_INITIALIZATION`): 1. B (`EVACUATION_WRITE_FED`, the fire run): number of fire meshes (the evac meshes are not counted). C (`EVACUATION_MC_MODE`): 1. A plain run without a step flag is fire-only |
+| Output names per step | measured in the smoke tests | A: `CHID_evac.*`, B: `CHID.*` (fire), C: `CHID_evmc.*` (`.out`, `.csv`, `_info.out`); all three decks need the same CHID |
+| Seed of an MC repeat | the MC deck | guide §8: confirm repeats differ (compare `_evmc.csv` of mc01 and mc02) |
+| Wall times (`--wall-*`; `--wall-init`, `--wall-fire`, `--wall-mc`, defaults 4 h, 24 h, 12 h) | submit script | guesses; measure with the smoke tests (one core: about 0.38 s per step for a 67,000-cell fire mesh) |
 
 ## Steps
 
@@ -74,45 +74,50 @@ Binary: `Build/mpi_gnu_linux_64/fds_mpi_gnu_linux_64`.
    never deletes). Also confirm the 6.10.1 install is unchanged
    (`which fds` in a fresh login shell is the same as before).
 
-3. Smoke test with one FDS+Evac guide example (the guide's decks are GPL;
-   copy one to the cluster, outside the repo, e.g. `evac_example2*.fds`):
+3. Smoke test, passed on 2026-11-21. Chain with the guide decks
+   `evac_example2aA/aB/aC.fds` (GPL, copied to `~/guide-decks/`, outside the
+   repo). The three decks need one CHID, so make copies of B and C with A's
+   CHID and shorten B (`T_END=20.0`):
    ```
    cd ~/cvm2-hpc
-   sbatch -n 1 -t 00:30:00 smoke_test.sbatch ~/guide-decks/evac_example2.fds 1
-   squeue -u $USER
+   sbatch -n 1 -t 00:30:00 smoke_test.sbatch ~/guide-decks/evac_example2aA.fds 1
+   sbatch -n 1 -t 00:30:00 smoke_test.sbatch ~/guide-decks/evac_B_as_A_short.fds 1 smoke-evac_example2aA-<jobid>
+   sbatch -n 1 -t 00:30:00 smoke_test.sbatch ~/guide-decks/evac_C_as_A.fds 1 smoke-evac_B_as_A_short-<jobid>
    ```
-   (Use `-n N` and `N` as last argument if the example has N fire meshes.)
-   Check: log `fds677-smoke-<jobid>.log` ends with `SMOKE TEST PASSED`;
-   in the run directory, the `.out` file has `STOP: FDS completed
-   successfully`, and `<CHID>_evac.csv` shows all agents evacuated. A
-   failure message from the job is the verdict; FDS exit status 0 is not.
+   Check: A and B log `SMOKE TEST PASSED`. C writes `CHID_evmc.out`, which
+   the smoke script does not look for, so it reports FAIL; judge C from
+   `<CHID>_evmc.out` (STOP line) and `<CHID>_evmc_info.out` (`FED=` above 0
+   for some agents means the `.fed` file was read). A failure message from
+   the job is the verdict; FDS exit status 0 is not.
 
-4. Dry run of the real chain (submits nothing), once the decks exist:
+4. Dry run of the real chain (submits nothing), once the three decks exist
+   (they differ only in the step flag and share one CHID):
    ```
-   bash submit_ballroom.sh --fire-deck cvm2_ballroom_fire.fds \
-        --evac-deck cvm2_ballroom_evac.fds --mc-deck cvm2_ballroom_evac_mc.fds \
+   bash submit_ballroom.sh --init-deck cvm2_ballroom_A.fds \
+        --fire-deck cvm2_ballroom_B.fds --mc-deck cvm2_ballroom_C.fds \
         --nmpi <number of fire meshes>
    ```
-   Check: it prints 10 `WOULD RUN` lines: `fire-only`, `run01` (after
-   `fire-only`), `run02`..`run10` (each after `run01`, with `run01` as
-   FROM). Verify NMPI equals the number of fire meshes, and the wall times.
-   The submit script refuses a fire deck without `NO_EVACUATION=.TRUE.` and
-   an MC deck without `EVACUATION_MC_MODE=.TRUE.`.
+   Check: it prints `WOULD RUN` lines for `init` (1 process), `fire` (after
+   `init`, NMPI processes, `FROM` init) and `mc01`..`mc10` (after `fire`,
+   1 process, `FROM` fire). Verify NMPI equals the number of fire meshes and
+   the wall times. The submit script refuses decks without their step flag
+   and decks with different CHIDs.
 
 5. Submit, only with your go-ahead: the same command plus `--go`.
-   Alternative, step by step: submit `fire-only` alone, read it, then run 1,
-   then the repeats, by hand:
+   Alternative, step by step: submit `init`, read it, then `fire`, then the
+   repeats, by hand:
    ```
-   sbatch -n NMPI -t HH:MM:SS run_ballroom.sbatch DECK NMPI LABEL [FROM]
+   sbatch -n N -t HH:MM:SS run_ballroom.sbatch DECK N LABEL [FROM]
    ```
    Check after each job: `ballroom-<jobid>.log` has `verdict: OK`;
    `<run dir>/run_record/run_record.txt` holds job id, deck and binary
    sha256, node list, start, end, exit status; `build_manifest.txt` and the
-   job script are copied beside it. After run 1 and each repeat, check the
-   `STOP: FDS completed successfully` line in `<CHID>.out` yourself, the
-   `.out` has no `Numerical Instability`, and `_evac.csv` ends with all
-   1,000 agents out. A failed job cancels the jobs that depend on it
-   (`squeue`, `sacct -j <id> -o JobID,State,ExitCode,Elapsed`).
+   job script are copied beside it. After each step, check the
+   `STOP: FDS completed successfully` line in its `.out` yourself (A:
+   `CHID_evac.out`, B: `CHID.out`, C: `CHID_evmc.out`), that there is no
+   `Numerical Instability`, and that the evac results end with all 1,000
+   agents out. A failed job cancels the jobs that depend on it (`squeue`,
+   `sacct -j <id> -o JobID,State,ExitCode,Elapsed`).
 
 6. Fetch (from your machine; read-only on the cluster):
    ```
