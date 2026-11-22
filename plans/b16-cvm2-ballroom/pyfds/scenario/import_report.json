@@ -1,0 +1,504 @@
+{
+  "chid": "cvm2_ballroom",
+  "counts": {
+    "EVAC": {
+      "A": 0,
+      "C": 0,
+      "D": 1,
+      "S": 3
+    },
+    "EXIT": {
+      "A": 8,
+      "C": 0,
+      "D": 0,
+      "S": 4
+    },
+    "MISC": {
+      "A": 0,
+      "C": 1,
+      "D": 0,
+      "S": 0
+    },
+    "OBST": {
+      "A": 2,
+      "C": 0,
+      "D": 0,
+      "S": 0
+    },
+    "PERS": {
+      "A": 1,
+      "C": 2,
+      "D": 0,
+      "S": 1
+    },
+    "walkable": {
+      "A": 0,
+      "C": 0,
+      "D": 0,
+      "S": 1
+    }
+  },
+  "deck": "cvm2_ballroom_B.fds",
+  "distributions": [
+    {
+      "area_m2": 480.76,
+      "density_per_m2": 1.02962,
+      "id": "Ballroom_1",
+      "loader_defaults": {},
+      "number": 495,
+      "parameters_written": [
+        "familiarity",
+        "number",
+        "premovement_distribution",
+        "premovement_param_a",
+        "radius",
+        "use_premovement",
+        "v0",
+        "v0_distribution"
+      ],
+      "placeholder": false,
+      "source": "&EVAC"
+    },
+    {
+      "area_m2": 490.64,
+      "density_per_m2": 1.029268,
+      "id": "Ballroom_2",
+      "loader_defaults": {},
+      "number": 505,
+      "parameters_written": [
+        "familiarity",
+        "number",
+        "premovement_distribution",
+        "premovement_param_a",
+        "radius",
+        "use_premovement",
+        "v0",
+        "v0_distribution"
+      ],
+      "placeholder": false,
+      "source": "&EVAC"
+    }
+  ],
+  "exits": [
+    {
+      "closed_after_s": null,
+      "fds_evac_segment": [
+        20.0,
+        30.4,
+        20.0,
+        32.4
+      ],
+      "id": "bw_s",
+      "open_from_s": null,
+      "role": null,
+      "segment": [
+        20.0,
+        30.4,
+        20.0,
+        32.4
+      ],
+      "sign": {
+        "c": 3,
+        "x": 20.4,
+        "y": 31.5
+      },
+      "source": "&EXIT",
+      "strip_area_m2": 1.0
+    },
+    {
+      "closed_after_s": null,
+      "fds_evac_segment": [
+        20.0,
+        60.4,
+        20.0,
+        62.4
+      ],
+      "id": "bw_n",
+      "open_from_s": null,
+      "role": null,
+      "segment": [
+        20.0,
+        60.4,
+        20.0,
+        62.4
+      ],
+      "sign": {
+        "c": 3,
+        "x": 20.4,
+        "y": 61.5
+      },
+      "source": "&EXIT",
+      "strip_area_m2": 1.0
+    },
+    {
+      "closed_after_s": null,
+      "fds_evac_segment": [
+        40.4,
+        30.4,
+        40.4,
+        32.4
+      ],
+      "id": "be_s",
+      "open_from_s": null,
+      "role": null,
+      "segment": [
+        40.4,
+        30.4,
+        40.4,
+        32.4
+      ],
+      "sign": {
+        "c": 3,
+        "x": 39.8,
+        "y": 31.5
+      },
+      "source": "&EXIT",
+      "strip_area_m2": 1.0
+    },
+    {
+      "closed_after_s": null,
+      "fds_evac_segment": [
+        40.4,
+        60.4,
+        40.4,
+        62.4
+      ],
+      "id": "be_n",
+      "open_from_s": null,
+      "role": null,
+      "segment": [
+        40.4,
+        60.4,
+        40.4,
+        62.4
+      ],
+      "sign": {
+        "c": 3,
+        "x": 39.8,
+        "y": 61.5
+      },
+      "source": "&EXIT",
+      "strip_area_m2": 1.0
+    }
+  ],
+  "floor": {
+    "id": "BallroomEvac",
+    "meshes": [
+      "BallroomEvac"
+    ],
+    "z_band": [
+      0.4,
+      1.6
+    ],
+    "z_floor": 0.0
+  },
+  "floors_not_imported": [],
+  "items": [
+    {
+      "group": "OBST",
+      "id": null,
+      "level": "warning",
+      "line": 32,
+      "message": "thinner than its mesh cell in plan: FDS puts it on one gridline",
+      "status": "A"
+    },
+    {
+      "group": "OBST",
+      "id": null,
+      "level": "warning",
+      "line": 34,
+      "message": "thinner than its mesh cell in plan: FDS puts it on one gridline",
+      "status": "A"
+    },
+    {
+      "group": "walkable",
+      "id": null,
+      "level": "info",
+      "line": null,
+      "message": "obstructions moved onto the FDS grid by up to 0.200 m",
+      "status": "S"
+    },
+    {
+      "group": "EXIT",
+      "id": "bw_s",
+      "level": "warning",
+      "line": 56,
+      "message": "line moved onto the evacuation grid of 'BallroomEvac', as FDS+Evac does ('XB adjusted to mesh'): x 20..20, y 30.4..32.4; the deck has x 20..20, y 30.55..32.45",
+      "status": "A"
+    },
+    {
+      "group": "EXIT",
+      "id": "bw_s",
+      "level": "info",
+      "line": 56,
+      "message": "XYZ -> omni-directional sign, c = 3 (FDS+Evac has no viewing-angle factor)",
+      "status": "A"
+    },
+    {
+      "group": "EXIT",
+      "id": "bw_s",
+      "level": "info",
+      "line": 56,
+      "message": "exit strip 1 m2 (depth 0.5 m on the room side)",
+      "status": "S"
+    },
+    {
+      "group": "EXIT",
+      "id": "bw_n",
+      "level": "warning",
+      "line": 57,
+      "message": "line moved onto the evacuation grid of 'BallroomEvac', as FDS+Evac does ('XB adjusted to mesh'): x 20..20, y 60.4..62.4; the deck has x 20..20, y 60.55..62.45",
+      "status": "A"
+    },
+    {
+      "group": "EXIT",
+      "id": "bw_n",
+      "level": "info",
+      "line": 57,
+      "message": "XYZ -> omni-directional sign, c = 3 (FDS+Evac has no viewing-angle factor)",
+      "status": "A"
+    },
+    {
+      "group": "EXIT",
+      "id": "bw_n",
+      "level": "info",
+      "line": 57,
+      "message": "exit strip 1 m2 (depth 0.5 m on the room side)",
+      "status": "S"
+    },
+    {
+      "group": "EXIT",
+      "id": "be_s",
+      "level": "warning",
+      "line": 58,
+      "message": "line moved onto the evacuation grid of 'BallroomEvac', as FDS+Evac does ('XB adjusted to mesh'): x 40.4..40.4, y 30.4..32.4; the deck has x 40.2..40.2, y 30.55..32.45",
+      "status": "A"
+    },
+    {
+      "group": "EXIT",
+      "id": "be_s",
+      "level": "info",
+      "line": 58,
+      "message": "XYZ -> omni-directional sign, c = 3 (FDS+Evac has no viewing-angle factor)",
+      "status": "A"
+    },
+    {
+      "group": "EXIT",
+      "id": "be_s",
+      "level": "info",
+      "line": 58,
+      "message": "exit strip 1 m2 (depth 0.5 m on the room side)",
+      "status": "S"
+    },
+    {
+      "group": "EXIT",
+      "id": "be_n",
+      "level": "warning",
+      "line": 59,
+      "message": "line moved onto the evacuation grid of 'BallroomEvac', as FDS+Evac does ('XB adjusted to mesh'): x 40.4..40.4, y 60.4..62.4; the deck has x 40.2..40.2, y 60.55..62.45",
+      "status": "A"
+    },
+    {
+      "group": "EXIT",
+      "id": "be_n",
+      "level": "info",
+      "line": 59,
+      "message": "XYZ -> omni-directional sign, c = 3 (FDS+Evac has no viewing-angle factor)",
+      "status": "A"
+    },
+    {
+      "group": "EXIT",
+      "id": "be_n",
+      "level": "info",
+      "line": 59,
+      "message": "exit strip 1 m2 (depth 0.5 m on the room side)",
+      "status": "S"
+    },
+    {
+      "group": "PERS",
+      "id": "Adult",
+      "level": "warning",
+      "line": 64,
+      "message": "DIAMETER_DIST: body diameter constant, mean 0.51 m, D_TORSO_MEAN=0.3 m -> radius=0.15 m (torso radius R_d * D_TORSO_MEAN / 0.51, constant; FDS+Evac has no spread). Approximation: one circle as deep as the FDS+Evac body but narrower than its shoulders (evac.f90:1998-2020, 14583-14584, 14669, 14955-14957)",
+      "status": "A"
+    },
+    {
+      "group": "PERS",
+      "id": "Adult",
+      "level": "info",
+      "line": 64,
+      "message": "constant speed v0=1.2 m/s",
+      "status": "S"
+    },
+    {
+      "group": "EVAC",
+      "id": "Ballroom",
+      "level": "warning",
+      "line": 69,
+      "message": "AGENT_TYPE has no counterpart",
+      "status": "D"
+    },
+    {
+      "group": "EVAC",
+      "id": "Ballroom",
+      "level": "info",
+      "line": 69,
+      "message": "every exit known -> familiarity 'full'",
+      "status": "S"
+    },
+    {
+      "group": "EVAC",
+      "id": "Ballroom",
+      "level": "info",
+      "line": 69,
+      "message": "delay: detection + reaction = constant 126 s",
+      "status": "S"
+    },
+    {
+      "group": "EVAC",
+      "id": "Ballroom",
+      "level": "info",
+      "line": 69,
+      "message": "1000 agents in 2 area(s)",
+      "status": "S"
+    }
+  ],
+  "kind": "legacy",
+  "not_runnable_reasons": [],
+  "recommendations": {
+    "coverage": {
+      "exits_outside": [],
+      "fire_meshes": 8,
+      "walkable_outside_m2": 15.62
+    },
+    "fds_dir": null,
+    "fds_dir_note": "it is FDS+Evac output, and pyFDS-Evac reads only the output of a fire-only run; fdsreader is not verified on FDS+Evac output",
+    "fds_meshes": 8,
+    "fds_output_found": "/Users/chraibi/sciebo/fds-evac-data/cvm2-ballroom/fire/cvm2_ballroom.smv",
+    "run_command": "pyfds-evac --scenario /private/tmp/claude-503/-Users-chraibi-workspace-PedestrianDynamics-Fire-fds-visibility-pyFDS-EVAC/4ac1566b-9344-4d12-a359-7b8f9fc33545/scratchpad/bb",
+    "slice_check_ok": true,
+    "slices": {
+      "DT_SLCF": {
+        "fix": null,
+        "level": "info",
+        "message": "1 s (&DUMP DT_SLCF)",
+        "nearest_pbz": null,
+        "ok": true,
+        "orientation_found": null,
+        "required": false,
+        "status": "info",
+        "z_requested": null
+      },
+      "EXTINCTION COEFFICIENT": {
+        "fix": null,
+        "level": "info",
+        "message": "z 2 m (requested 2 m, line 44); smoke speed and sign legibility read it",
+        "nearest_pbz": 2.0,
+        "ok": true,
+        "orientation_found": "horizontal",
+        "required": true,
+        "status": "ok",
+        "z_requested": 2.0
+      },
+      "INTEGRATED INTENSITY": {
+        "fix": null,
+        "level": "info",
+        "message": "none; needed for --heat-radiant-source integrated-intensity",
+        "nearest_pbz": null,
+        "ok": false,
+        "orientation_found": null,
+        "required": false,
+        "status": "info",
+        "z_requested": 2.0
+      },
+      "TEMPERATURE": {
+        "fix": null,
+        "level": "info",
+        "message": "z 1.5, 2 m; needed for --enable-heat-fed or --heat-regime layer",
+        "nearest_pbz": 2.0,
+        "ok": true,
+        "orientation_found": "horizontal",
+        "required": false,
+        "status": "info",
+        "z_requested": 2.0
+      },
+      "T_END": {
+        "fix": null,
+        "level": "info",
+        "message": "1200 s; init writes max_simulation_time 1200 s",
+        "nearest_pbz": null,
+        "ok": true,
+        "orientation_found": null,
+        "required": true,
+        "status": "ok",
+        "z_requested": null
+      },
+      "VOLUME FRACTION CARBON DIOXIDE": {
+        "fix": null,
+        "level": "info",
+        "message": "z 2 m (requested 2 m, line 46)",
+        "nearest_pbz": 2.0,
+        "ok": true,
+        "orientation_found": "horizontal",
+        "required": true,
+        "status": "ok",
+        "z_requested": 2.0
+      },
+      "VOLUME FRACTION CARBON MONOXIDE": {
+        "fix": null,
+        "level": "info",
+        "message": "z 2 m (requested 2 m, line 45)",
+        "nearest_pbz": 2.0,
+        "ok": true,
+        "orientation_found": "horizontal",
+        "required": true,
+        "status": "ok",
+        "z_requested": 2.0
+      },
+      "VOLUME FRACTION OXYGEN": {
+        "fix": null,
+        "level": "info",
+        "message": "z 2 m (requested 2 m, line 47)",
+        "nearest_pbz": 2.0,
+        "ok": true,
+        "orientation_found": "horizontal",
+        "required": true,
+        "status": "ok",
+        "z_requested": 2.0
+      },
+      "optional FED gases": {
+        "fix": null,
+        "level": "info",
+        "message": "none (FED adds the ones present)",
+        "nearest_pbz": null,
+        "ok": true,
+        "orientation_found": null,
+        "required": false,
+        "status": "info",
+        "z_requested": null
+      }
+    },
+    "slices_dropped": [],
+    "smoke_slice_height": 2.0
+  },
+  "runnable": true,
+  "walkable": {
+    "area_m2": 1016.9225,
+    "components": 1,
+    "components_dropped": [],
+    "diagnostics": [
+      "domain 1056.640 m2: union of the floor's evacuation meshes, its edge a wall",
+      "5 &OBST minus 4 &HOLE in z=[0.4, 1.6] m",
+      "1 free component(s); 0 part(s) of <= 0.25 m2 dropped, 0 hole(s) below it filled"
+    ],
+    "holes": 2,
+    "kept_by": "single",
+    "snap": {
+      "dropped": 0,
+      "holes_closed": 0,
+      "max_shift_m": 0.2,
+      "record": "(no ID) (line 35)"
+    },
+    "source": "derived:evac-mesh"
+  }
+}
