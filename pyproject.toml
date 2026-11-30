@@ -20,7 +20,9 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 dependencies = [
-    "jupedsim>=1.4.2",
+    # JuPedSim 2.0 replaces journeys, agent parameters and the sqlite
+    # writer, and changes the models; the migration is #1046.
+    "jupedsim>=1.4.2,<2",
     "pedpy>=1.5.1",
     # pyfds_evac/core/fdsreader_adapter.py replaces fdsreader's private
     # pickle-cache hooks; re-verify a new minor with
