@@ -18,6 +18,11 @@ examples and scripts of the repository, use the
 | [FDS](https://github.com/firemodels/fds) (optional) | only to run your own fire; pyFDS-Evac reads the output of a finished FDS run and never starts FDS |
 | ffmpeg (optional) | only for the MP4 of `scripts/animate_cognitive_map.py` |
 
+pip installs JuPedSim 1.4.x with pyFDS-Evac. JuPedSim 2.0 changes its Python
+API and its movement models, so pyFDS-Evac 1.x requires `jupedsim<2`; the
+migration is tracked in
+[#1046](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/1046).
+
 ## Install with pip
 
 pyFDS-Evac is on [PyPI](https://pypi.org/project/pyfds-evac/). Install it in
