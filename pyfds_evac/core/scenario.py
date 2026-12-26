@@ -2452,7 +2452,7 @@ def run_scenario(
             spawn area the exits drawn for that area, for the whole run.
             """
             only_exits = wait_info.get("only_exits")
-            if only_exits and stage_graph is not None:
+            if only_exits is not None and stage_graph is not None:
                 if only_exits not in only_exits_graphs:
                     only_exits_graphs[only_exits] = with_only_exits(
                         stage_graph, only_exits

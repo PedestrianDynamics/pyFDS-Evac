@@ -323,3 +323,12 @@ def test_a_mix_with_free_is_refused_at_load(tmp_path):
     path.write_text(json.dumps(raw), encoding="utf-8")
     with pytest.raises(ValueError, match="area_a.*to_west.*to_east"):
         load_scenario(str(path))
+
+
+@pytest.mark.parametrize("mode", ["run_off", "run_on"])
+def test_free_journeys_that_reach_no_exit_offer_none(mode, tmp_path, monkeypatch):
+    """area_a's journey stops at c, from where only area_b's goes to the east."""
+    raw = _shared_checkpoint_deck()
+    raw["journeys_v2"][0]["sequence"] = ["c"]
+    history, _ = _run(mode, raw, tmp_path, monkeypatch)
+    assert _exits(history) == {"east": WEST + EAST}
