@@ -6,7 +6,7 @@ images to site/static/images/web-gui/. Needs the ``gui`` extra, Playwright's
 Chromium (``uv run playwright install chromium``) and network access for the
 GUI's fonts and Plotly. Takes about a minute::
 
-    uv run python scripts/docs/web_gui_screenshots.py [--out DIR]
+    uv run --extra gui python scripts/docs/web_gui_screenshots.py [--out DIR]
 
 The printed texts are the ones the page and its alt texts quote.
 """
@@ -74,22 +74,35 @@ def free_port():
 def start_server(results):
     port = free_port()
     env = {**os.environ, "PYFDS_EVAC_RESULTS_DIR": results}
-    server = subprocess.Popen(
-        [sys.executable, "-c", SERVER, str(port)],
-        cwd=ROOT,
-        env=env,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
+    log = Path(results) / "server.log"
+    with log.open("w") as stream:
+        server = subprocess.Popen(
+            [sys.executable, "-c", SERVER, str(port)],
+            cwd=ROOT,
+            env=env,
+            stdout=stream,
+            stderr=subprocess.STDOUT,
+        )
     url = f"http://127.0.0.1:{port}/"
     for _ in range(60):
+        if server.poll() is not None:
+            break
         try:
             urllib.request.urlopen(url, timeout=2)
             return server, url
         except OSError:
             time.sleep(0.5)
+    stop_server(server)
+    raise SystemExit(f"the GUI did not start:\n{log.read_text()[-2000:]}")
+
+
+def stop_server(server):
     server.terminate()
-    raise SystemExit("the GUI did not start")
+    try:
+        server.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        server.kill()
+        server.wait()
 
 
 def shoot(page, path, clip):
@@ -225,7 +238,7 @@ def take_dialog(page, out):
     clip["height"] = page.evaluate(PATHS_TOP_JS) - clip["y"] - 6
     page.screenshot(path=out / "run_code_dialog.png", clip=clip)
     print("wrote", out / "run_code_dialog.png")
-    print(page.inner_text("#pyexport")[:3000])
+    print(page.inner_text("#pyexport").split("# PATHS:")[0])
 
 
 def with_page(browser, take):
@@ -239,8 +252,9 @@ def with_page(browser, take):
             page.goto(url)
             page.wait_for_timeout(2000)
             take(page)
+            page.close()
         finally:
-            server.terminate()
+            stop_server(server)
 
 
 def take_page(page, out):
