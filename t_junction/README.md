@@ -3,7 +3,7 @@
 This scenario was built to exercise speed reduction, FED incapacitation and
 dynamic rerouting. In the run at `dc45a496` (probabilistic incapacitation, no
 irritant slowdown) speed reduction and FED act. Rerouting acts at spawn: with
-foresight, 13 of the 150 agents that enter choose Exit A before they move, and
+foresight, 12 of the 150 agents that enter choose Exit A before they move, and
 no agent changes exit on the way. `config_full_no_foresight.json` is the same
 deck without foresight; there agents do switch on the way. See the results
 below and [#195](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/195).
@@ -83,36 +83,39 @@ thresholds, and 89 of 150 out within 300 s against 145 in clear air. With
 
 **Rerouting.** Exit B is initially closer (10 m vs 20 m), and in clear
 air every agent takes it. In the fire, the agents spawned in the first
-seconds choose Exit A at spawn: 13 of the 150 (the agents spawned every 2 s
-from 0 to 22 s, and one at 40 s) end on Exit A, the other 137 on Exit B. The
+seconds choose Exit A at spawn: 12 of the 150 (the agents spawned every 2 s
+from 0 to 22 s) end on Exit A, the other 138 on Exit B. The
 choice follows the smoke the router foresees on B (the default `anticipate`
 with unlimited `foresight_horizon_s`): B is refused or has the higher
-optical depth τ, and the router ranks on τ first. That choice writes no
-route-history row, and the run's route history holds only its header. Once
+optical depth τ, and the router ranks on τ first. All 12 were allocated to
+Exit B, so the route history holds one `allocation_preference` row for each
+and nothing else. Once
 both routes are refused nobody switches: a rival replaces the
 current exit only if its τ is more than 20 % lower
 (`fallback_switch_margin` 0.2), and it is not.
 
 The two journeys in `config_full.json` (`journey_0` to Exit A with weight 1,
 `journey_0_1` to Exit B with weight 99) both start at the same spawn area and
-both reach both exits. The spawn area is therefore not a preference area, so
-the 1 : 99 weights allocate no one: they only set the exit an agent is
-scripted to before the opening choice, which the ranking then overrides.
+allocate its agents to the two exits. The allocation is a preference: with
+rerouting on, the ranking at the opening choice replaces an agent's exit when
+the other one is clearly cheaper or clear of smoke, and writes an
+`allocation_preference` row (#1050).
 
 **Without foresight.** `config_full_no_foresight.json` is `config_full.json`
 with `routing.anticipate` set to `false`: the router reads only the smoke
-that is present. The same command gives 89 of 150 out, 22 agents ending on
-Exit A and 128 on Exit B, and four route-history rows: two `smoke_reroute`
-rows (agent 2 at 7 s and agent 3 at 9 s, Exit B to Exit A, when B is refused
-and A is still feasible) and two `fallback` rows (agent 29 at 61 s and
-agent 27 at 62 s, Exit A to Exit B, written when every route is refused).
-The `smoke_reroute` switches happen because the router sees only the present smoke; the `fallback` switches follow from the margin rule.
+that is present. The same command gives 89 of 150 out, 18 agents ending on
+Exit A and 132 on Exit B, and 18 route-history rows, all from Exit B to
+Exit A: 14 `allocation_preference` rows at spawn (8 s to 36 s) and four
+`smoke_reroute` rows (agents 2, 3, 4 and 7, at 7 s to 17 s, when B is refused
+and A is still feasible). The `smoke_reroute` switches happen because the
+router sees only the present smoke.
 
 Measured at `dc45a496` with the command in step 2 below (`config_full.json`
 and `config_full_no_foresight.json`, default seed) against the FDS output in
 the project's data store (`t_junction/fire_2MW_PVC_796/`); the clear-air run
 drops `--fds-dir` and the FDS history outputs, and the FIC run adds
-`--enable-fic-speed`.
+`--enable-fic-speed`. The exit shares and route-history rows of the two fire
+runs were measured again with the per-agent allocation of #1050.
 
 `config_initial_pre0.json`, `config_initial_pre30.json` and `config_initial_pre60.json` place 100 agents over the branch at t = 0 with a constant pre-movement of 0, 30 or 60 s and a 270 s limit; see [Evacuation with and without the fire](../../docs/howto-with-without-fire.md).
 
