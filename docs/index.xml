@@ -1285,7 +1285,7 @@ lies outside this study.&lt;/p>
 &lt;/div>
 &lt;p class="docs-files__summary">The FDS decks and scenarios of both families (release conditions and the room rebuilt from the paper), their generators, run.py, the map, animation and grid scripts, pinned package versions and a README.txt with every command, the runtimes and the expected result. No file of the authors&amp;#39; release is included.&lt;/p>
 &lt;dl class="docs-files__facts">
-&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/e0b3951b67364ca732c75100d8754f0e8009f9af">&lt;code>e0b3951&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
+&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/de622b83656cec9539c98abfa3a627e3df951d6a">&lt;code>de622b8&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>FDS&lt;/dt>&lt;dd>you run it; the page used &lt;code>FDS-6.10.1-0-g12efa16-release&lt;/code>, 1308 s (rel_1door), 1708 s (rel_2door) and 15260 s (rel_1door_dx010) wall clock with 6 MPI processes on an Apple M3 Pro, macOS&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>pyFDS-Evac run&lt;/dt>&lt;dd>about 5 min for the 160 runs and the maps, 6 workers&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>Expected result&lt;/dt>&lt;dd>&lt;code>| 1door capped 1.00 p/s, pre-movement 0 | 60.5 ± 0.5 | 20.5 ± 0.5 | 100-101 s |&lt;/code>&lt;br>&lt;code>| 1door capped 1.00 p/s, pre-movement 0, 0.2 m, 1 door | -27 at (29.7, 8.1) | -27 | 6.7 | -112 | -124 | 718/21/0 |&lt;/code>&lt;br>&lt;code>| 1door capped 1.00 p/s, pre-movement 0, 0.1 m, 1 door | -27 at (29.7, 8.7) | -27 | 6.4 | -107 | -116 | 719/20/0 |&lt;/code>&lt;br>&lt;code>| 2door capped 1.00 p/s, pre-movement 0, 0.2 m, 2 doors | -40 at (0.3, 8.7) | -40 | 7.4 | -174 | -175 | 722/23/0 |&lt;/code>&lt;br>&lt;span class="docs-files__note">made at commit &lt;code>9c820e0f&lt;/code>&lt;/span>&lt;/dd>&lt;/div>
@@ -1316,7 +1316,7 @@ lies outside this study.&lt;/p>
 &lt;li>&lt;code>scripts/docs/first_fds_case_figures.py&lt;/code>: helpers used by the animation script&lt;/li>
 &lt;li>&lt;code>scripts/animate_agents_smoke.py&lt;/code>: helpers used by the animation script&lt;/li>
 &lt;/ul>
-&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">45d705300084d3dc2617f11c9646079fee776223f951735e6f04773c1aedc3fd&lt;/code>&lt;/p>
+&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">48c9a106b85c0a9a3cf637b3c43995bfa9c9772d3d1e526f21a60c0215aedba5&lt;/code>&lt;/p>
 &lt;/details>
 &lt;/aside>
 &lt;p>The FDS decks, the scenarios and their generators are in
@@ -2401,7 +2401,7 @@ how smoke changes walking speed and evacuation time.&lt;/p>
 &lt;/div>
 &lt;p class="docs-files__summary">The example script, run.py, the scenario folder assets/ISO-table21, pinned package versions and a README.txt with the commands and the expected result.&lt;/p>
 &lt;dl class="docs-files__facts">
-&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/e0b3951b67364ca732c75100d8754f0e8009f9af">&lt;code>e0b3951&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
+&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/de622b83656cec9539c98abfa3a627e3df951d6a">&lt;code>de622b8&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>FDS&lt;/dt>&lt;dd>not needed&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>pyFDS-Evac run&lt;/dt>&lt;dd>about 3 s&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>Expected result&lt;/dt>&lt;dd>&lt;code>clear air: 79.24 s&lt;/code>&lt;br>&lt;code>K = 3.0 1/m: 104.39 s&lt;/code>&lt;br>&lt;code>speed factor in smoke: 0.7578&lt;/code>&lt;br>&lt;code>time ratio smoke/clear: 1.3174&lt;/code>&lt;br>&lt;span class="docs-files__note">made at commit &lt;code>9c820e0f&lt;/code>&lt;/span>&lt;/dd>&lt;/div>
@@ -2420,7 +2420,7 @@ how smoke changes walking speed and evacuation time.&lt;/p>
 &lt;li>&lt;code>assets/ISO-table21/README.md&lt;/code>: what the scenario is and where it comes from&lt;/li>
 &lt;li>&lt;code>run.py&lt;/code>: the pyFDS-Evac command line, which the page compares with run_scenario&lt;/li>
 &lt;/ul>
-&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">1c5471d54f6c2f18a696b7e5f0f68f8d7a690850e943c58fd393509cb96d43d8&lt;/code>&lt;/p>
+&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">7b5d5f8138960d99722aad114e9db1d35021c4eaf2e29606219da02221a343c6&lt;/code>&lt;/p>
 &lt;/details>
 &lt;/aside>
 &lt;p>You need one of:&lt;/p>
@@ -3772,7 +3772,7 @@ none is a pyFDS-Evac default. Each new study adds a row here and one to the
 &lt;tr>
 &lt;td>&lt;a href="https://pedestriandynamics.org/pyFDS-Evac/docs/studies/study-schroeder2015/">Route choice in smoke after Schröder et al. (2015)&lt;/a>&lt;/td>
 &lt;td>t² growth to a cap&lt;/td>
-&lt;td>Fast, α = 0.047 kW/s², capped at 1.5 MW (HRRPUA 250 kW/m² on 3 × 2 m) at 179 s; PVC, soot yield 0.172, CO yield 0.063, 10.3 MJ/kg; ceiling 4.0 m. Comparison: medium, α = 0.012 kW/s² (cap at 354 s), ceiling 3.0 m; and fast with ceiling 3.5 m. Sensitivity deck, no evacuation runs: C/VM2 growth and species on the main fire (below)&lt;/td>
+&lt;td>Fast, α = 0.047 kW/s², capped at 1.5 MW (HRRPUA 250 kW/m² on 3 × 2 m) at 179 s; PVC, soot yield 0.172, CO yield 0.063, 10.3 MJ/kg; ceiling 4.0 m. Comparison: medium, α = 0.012 kW/s² (cap at 354 s), ceiling 3.0 m; and fast with ceiling 3.5 m. Sensitivity fire: C/VM2 growth and species on the main fire (below)&lt;/td>
 &lt;td>Ours. The paper does not state its fire. Chosen before any routing run, then picked among nine variants by visual match to the paper&amp;rsquo;s smoke snapshot (Fig. 6c)&lt;/td>
 &lt;/tr>
 &lt;tr>
@@ -3820,7 +3820,9 @@ hottest Room 3 thermocouple reaches 276 °C, so the pre-flashover yields
 hold for the whole run. Per MJ it
 releases about 0.2 times the soot and 0.3 times the CO of the PVC fire
 (3.5 against 16.7 g/MJ soot). It has one FDS run (6.10.1, 6 MPI
-processes, 4168 s) and no evacuation runs.&lt;/p>
+processes, 4168 s). Its evacuation runs are compared with the main fire on
+the &lt;a href="https://pedestriandynamics.org/pyFDS-Evac/docs/studies/study-schroeder2015/#a-regulatory-fire-instead-of-ours">study page&lt;/a>
+(&lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/issues/1013" target="_blank" rel="noopener">#1013&lt;/a>).&lt;/p>
 &lt;h2>Sources&lt;span class="hx-absolute -hx-mt-20" id="sources">&lt;/span>
 &lt;a href="#sources" class="subheading-anchor" aria-label="Permalink for this section">&lt;/a>&lt;/h2>&lt;ul>
 &lt;li>vfdb (2020). &lt;em>Leitfaden Ingenieurmethoden des Brandschutzes&lt;/em>, TB 04-01,
@@ -4430,7 +4432,7 @@ shows two of the failure modes listed there.&lt;/li>
 &lt;/div>
 &lt;p class="docs-files__summary">The two FDS decks and their scenarios, the example script, run.py, pinned package versions and a README.txt with the commands, the runtimes and the expected result. FDS output is not included: a clone of the repository has it, or you write it with FDS in about 40 s.&lt;/p>
 &lt;dl class="docs-files__facts">
-&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/e0b3951b67364ca732c75100d8754f0e8009f9af">&lt;code>e0b3951&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
+&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/de622b83656cec9539c98abfa3a627e3df951d6a">&lt;code>de622b8&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>FDS&lt;/dt>&lt;dd>you run it; the page used &lt;code>FDS-6.10.1-0-g12efa16-release&lt;/code>, 10 s (iso_table21_coupled) and 30 s (iso_table22_a) wall clock, one process each, on an Apple M3 Pro, macOS&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>pyFDS-Evac run&lt;/dt>&lt;dd>about 15 s&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>Expected result&lt;/dt>&lt;dd>&lt;code>exit time: 78.44 s clear, 85.30 s in smoke&lt;/code>&lt;br>&lt;code>FED &amp;gt;= 1 at t = 982 s; incapacitated: True&lt;/code>&lt;br>&lt;code>FED max: 1.000&lt;/code>&lt;br>&lt;span class="docs-files__note">made at commit &lt;code>9c820e0f&lt;/code>&lt;/span>&lt;/dd>&lt;/div>
@@ -4455,7 +4457,7 @@ shows two of the failure modes listed there.&lt;/li>
 &lt;li>&lt;code>assets/iso_table22_coupled/build_geometry.py&lt;/code>: writes the gas-room decks, scenarios and geometry&lt;/li>
 &lt;li>&lt;code>assets/iso_table22_coupled/README.md&lt;/code>: what the gas-room cases are and where they come from&lt;/li>
 &lt;/ul>
-&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">f09eb489d5ce1658b9fdae2e4aa9293fde89edce8a358e1e3b5e749498ec6096&lt;/code>&lt;/p>
+&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">e645601b1df60d0eb845296bb2756b828735dc0df7f1b1939b24a8e7ed887918&lt;/code>&lt;/p>
 &lt;/details>
 &lt;/aside>
 &lt;p>The full script is &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/blob/main/examples/walkthrough.py" target="_blank" rel="noopener">&lt;code>examples/walkthrough.py&lt;/code>&lt;/a>.
@@ -4913,8 +4915,9 @@ sensor (Eqs. 4–5) nor his risk tolerance; the
 &lt;a href="https://pedestriandynamics.org/pyFDS-Evac/models/routing/#deviations-from-the-literature">routing model page&lt;/a>
 describes them. The scripts &lt;code>scripts/docs/schroeder2015_route.py&lt;/code> and
 &lt;code>scripts/docs/schroeder2015_fire_figures.py&lt;/code> print every number and draw
-every figure on this page; &lt;code>scripts/docs/study_animations.py&lt;/code> draws the
-animation. The page reports research software applied to
+every figure on this page, except the numbers of
+&lt;a href="#a-regulatory-fire-instead-of-ours">A regulatory fire instead of ours&lt;/a>;
+&lt;code>scripts/docs/study_animations.py&lt;/code> draws the animation. The page reports research software applied to
 one scenario and gives no design or safety verdict.
 &lt;/div>
 &lt;/div>
@@ -5113,8 +5116,10 @@ species of the New Zealand C/VM2 pre-flashover design fire (α = 0.0469
 kW/s², soot yield 0.07, CO yield 0.04 kg/kg, 20 MJ/kg; see
 &lt;a href="https://pedestriandynamics.org/pyFDS-Evac/fundamentals/design-fires/#fires-used-in-pyfds-evac-studies">Design fires&lt;/a>).
 It is a sensitivity case for
-&lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/issues/419" target="_blank" rel="noopener">#419&lt;/a>. It has
-an FDS run but no evacuation runs: no number on this page comes from it.
+&lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/issues/419" target="_blank" rel="noopener">#419&lt;/a>. Its
+evacuation runs are compared with the main fire in
+&lt;a href="#a-regulatory-fire-instead-of-ours">A regulatory fire instead of ours&lt;/a>; no
+other number on this page comes from it.
 Its hottest Room 3 thermocouple reaches 276 °C, below C/VM2&amp;rsquo;s 500 °C
 flashover criterion, so its pre-flashover yields hold for the whole run.&lt;/p>
 &lt;h3>How the main fire was chosen&lt;span class="hx-absolute -hx-mt-20" id="how-the-main-fire-was-chosen">&lt;/span>
@@ -5775,6 +5780,105 @@ Its mechanism was not analysed (&lt;a href="https://github.com/PedestrianDynamic
 the 1.6 m slice.&lt;/p>
 &lt;/div>
 &lt;/details>
+&lt;h3>A regulatory fire instead of ours&lt;span class="hx-absolute -hx-mt-20" id="a-regulatory-fire-instead-of-ours">&lt;/span>
+&lt;a href="#a-regulatory-fire-instead-of-ours" class="subheading-anchor" aria-label="Permalink for this section">&lt;/a>&lt;/h3>&lt;p>The main fire is our own choice. To see how much of the route result
+depends on it, the same crowd, seeds and routers were run on the C/VM2 fire
+&lt;code>a047_cvm2_h40&lt;/code> (&lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/issues/1013" target="_blank" rel="noopener">#1013&lt;/a>).
+The outcomes and the reading below were written down before the first
+evacuation run on that fire. Both fires were run at &lt;code>e0b3951b&lt;/code>, so the main-fire
+numbers differ slightly from the tables above (gate 0.697 here, 0.702 there).&lt;/p>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>Fire&lt;/th>
+&lt;th>Arm&lt;/th>
+&lt;th>E share&lt;/th>
+&lt;th>ΔE against smoke-blind (95 % CI)&lt;/th>
+&lt;th>Inside at 400 s, per run&lt;/th>
+&lt;th>Largest gas FED&lt;/th>
+&lt;th>Smallest smoke speed factor&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>C/VM2&lt;/td>
+&lt;td>smoke-blind&lt;/td>
+&lt;td>0.520&lt;/td>
+&lt;td>0&lt;/td>
+&lt;td>0&lt;/td>
+&lt;td>0.023&lt;/td>
+&lt;td>no effect&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>C/VM2&lt;/td>
+&lt;td>gate&lt;/td>
+&lt;td>0.666&lt;/td>
+&lt;td>+0.147 (+0.110, +0.183)&lt;/td>
+&lt;td>0&lt;/td>
+&lt;td>0.027&lt;/td>
+&lt;td>0.32&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>C/VM2&lt;/td>
+&lt;td>additive&lt;/td>
+&lt;td>0.490&lt;/td>
+&lt;td>−0.030 (−0.036, −0.025), below 0.048&lt;/td>
+&lt;td>0&lt;/td>
+&lt;td>0.027&lt;/td>
+&lt;td>0.35&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>PVC (main)&lt;/td>
+&lt;td>smoke-blind&lt;/td>
+&lt;td>0.520&lt;/td>
+&lt;td>0&lt;/td>
+&lt;td>0&lt;/td>
+&lt;td>0.069&lt;/td>
+&lt;td>no effect&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>PVC (main)&lt;/td>
+&lt;td>gate&lt;/td>
+&lt;td>0.697&lt;/td>
+&lt;td>+0.177 (+0.135, +0.219)&lt;/td>
+&lt;td>2–9&lt;/td>
+&lt;td>0.097&lt;/td>
+&lt;td>0.10 (floor)&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>PVC (main)&lt;/td>
+&lt;td>additive&lt;/td>
+&lt;td>0.507&lt;/td>
+&lt;td>−0.014 (−0.020, −0.007), below 0.048&lt;/td>
+&lt;td>2–9&lt;/td>
+&lt;td>0.097&lt;/td>
+&lt;td>0.10 (floor)&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>Mean of 10 seeds for the shares, with t-based intervals over the seeds; ΔE
+is computed before rounding. The FED and the speed factor are the extremes
+over all agents and seeds. Heat FED was off.&lt;/p>
+&lt;ul>
+&lt;li>&lt;strong>The direction of the gate result holds.&lt;/strong> On both fires &lt;code>gate&lt;/code> moves
+agents to exit E by more than the 0.048 threshold.&lt;/li>
+&lt;li>&lt;strong>Its size depends on the fire.&lt;/strong> The shift is smaller on the C/VM2 fire
+by 0.030 (paired by seed, 95 % CI 0.011 to 0.050). The margin for calling
+the two sizes equal, set before the runs, was an interval within ±0.048;
+it is not met.&lt;/li>
+&lt;li>&lt;strong>&lt;code>additive&lt;/code> stays below the threshold on both fires.&lt;/strong>&lt;/li>
+&lt;li>&lt;strong>The exposure depends strongly on the fire.&lt;/strong> The largest FED is 3.6 times
+higher on the PVC fire. There the walking speed drops to its floor and 2
+to 9 agents are still inside at 400 s; on the C/VM2 fire everyone is out
+after 307–392 s.&lt;/li>
+&lt;/ul>
+&lt;p>There is one FDS run per fire, so the intervals cover the crowd and not the
+fire. The fires differ in soot, CO and fuel together, so the comparison does
+not isolate the effect of soot.&lt;/p>
+&lt;p>The runs use &lt;code>run_p1.sh&lt;/code> as in &lt;a href="#reproduce">Reproduce&lt;/a>, with the FDS output
+of &lt;code>a047_cvm2_h40&lt;/code> and of the main fire. They, the plan and the script that
+computes the table are in the study&amp;rsquo;s data folder,
+&lt;code>fds-evac-data/schroeder2015-route/runs_1013_e0b3951b/&lt;/code>.&lt;/p>
 &lt;h2>How far to trust the numbers&lt;span class="hx-absolute -hx-mt-20" id="how-far-to-trust-the-numbers">&lt;/span>
 &lt;a href="#how-far-to-trust-the-numbers" class="subheading-anchor" aria-label="Permalink for this section">&lt;/a>&lt;/h2>&lt;ul>
 &lt;li>
@@ -5860,7 +5964,7 @@ walked at least 0.47 m in the last 30 s.&lt;/p>
 incapacitated by gas.&lt;/p>
 &lt;/li>
 &lt;li>
-&lt;p>&lt;strong>Heat.&lt;/strong> Heat FED was off in all 90 fire-arm runs, so heat entered
+&lt;p>&lt;strong>Heat.&lt;/strong> Heat FED was off in all fire-arm runs, so heat entered
 neither routing nor tenability, and &amp;ldquo;nobody incapacitated&amp;rdquo; covers gas
 only. A post hoc estimate samples the FDS temperature at 1.6 m at the
 agents&amp;rsquo; positions every 1 s. On the main fire, agents meet up to 167 °C,
@@ -5916,7 +6020,7 @@ fuel (&lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/issues/796" t
 &lt;/div>
 &lt;p class="docs-files__summary">The three FDS decks, the geometry and deck generators, the two scenarios, the run script, run.py, the two figure scripts, the animation script and its helpers, pinned package versions and a README.txt with every command, the runtimes and the expected result.&lt;/p>
 &lt;dl class="docs-files__facts">
-&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/e0b3951b67364ca732c75100d8754f0e8009f9af">&lt;code>e0b3951&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
+&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/de622b83656cec9539c98abfa3a627e3df951d6a">&lt;code>de622b8&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>FDS&lt;/dt>&lt;dd>you run it; the page used &lt;code>FDS-6.10.1-0-g12efa16-release&lt;/code>, 5423 s (a047_pvc_h40), 5929 s (a047_pvc_h35) and 3662 s (a012_pvc_h30) wall clock with 6 MPI processes on an Apple M3 Pro, macOS&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>pyFDS-Evac run&lt;/dt>&lt;dd>about 25-40 s per run, 100 runs&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>Expected result&lt;/dt>&lt;dd>&lt;code>main fire, exit-E share: no fire 0.520, gate 0.689, additive 0.447&lt;/code>&lt;br>&lt;code>main fire, additive dy: -0.90 m (-1.16, -0.64)&lt;/code>&lt;br>&lt;code>main fire, gate door-B share: 0.04 for starts 30-120 s, 0.83 for starts 150-300 s&lt;/code>&lt;br>&lt;span class="docs-files__note">made at commit &lt;code>c619a046&lt;/code>&lt;/span>&lt;/dd>&lt;/div>
@@ -5947,7 +6051,7 @@ fuel (&lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/issues/796" t
 &lt;li>&lt;code>scripts/docs/schroeder_room_maps.py&lt;/code>: imported by the animation script (not used for this page)&lt;/li>
 &lt;li>&lt;code>scripts/animate_agents_smoke.py&lt;/code>: animation helpers used by the animation script&lt;/li>
 &lt;/ul>
-&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">ac5b777749e6e8710befb4a80bcf62927aef37d2d57aac3cc3ffd49051315506&lt;/code>&lt;/p>
+&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">42ac0b7857b59972ac6031cb645b4a0bcb8efe57f0d24e9ea81de644bd4ba915&lt;/code>&lt;/p>
 &lt;/details>
 &lt;/aside>
 &lt;p>The inputs are in &lt;code>assets/schroeder2015_route/&lt;/code>. Run every command from
@@ -7414,7 +7518,7 @@ step 3 shows how.&lt;/p>
 &lt;/div>
 &lt;p class="docs-files__summary">The FDS deck, the scenario, run.py, the example and figure scripts, pinned package versions and a README.txt with every command, the runtimes and the expected result.&lt;/p>
 &lt;dl class="docs-files__facts">
-&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/e0b3951b67364ca732c75100d8754f0e8009f9af">&lt;code>e0b3951&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
+&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/de622b83656cec9539c98abfa3a627e3df951d6a">&lt;code>de622b8&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>FDS&lt;/dt>&lt;dd>you run it; the page used &lt;code>FDS-6.10.1-0-g12efa16-release&lt;/code>, 1120 s wall clock (about 19 min) with 4 MPI processes on an Apple M3 Pro, macOS&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>pyFDS-Evac run&lt;/dt>&lt;dd>about 10 s for the fire run&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>Expected result&lt;/dt>&lt;dd>&lt;code>evacuated: 89/150 in 300 s&lt;/code>&lt;br>&lt;code>FED max: 0.35&lt;/code>&lt;br>&lt;code>route history rows by reason: {&amp;#39;default_route&amp;#39;: 150, &amp;#39;initial&amp;#39;: 1, &amp;#39;smoke_reroute&amp;#39;: 2, &amp;#39;learned_exit&amp;#39;: 10}&lt;/code>&lt;br>&lt;span class="docs-files__note">made at commit &lt;code>a82a5b4c&lt;/code>&lt;/span>&lt;/dd>&lt;/div>
@@ -7435,7 +7539,7 @@ step 3 shows how.&lt;/p>
 &lt;li>&lt;code>scripts/animate_agents_smoke.py&lt;/code>: animation helpers used by the figure script&lt;/li>
 &lt;li>&lt;code>scripts/docs/first_fds_case_aset.py&lt;/code>: the numbers and figures of section 6 (ASET and RSET)&lt;/li>
 &lt;/ul>
-&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">3df862bcf41e52e5109a32dc1d5e0210e0981f1f22f0a5f58b159068bb767268&lt;/code>&lt;/p>
+&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">9d1b358ddd76494b6cc8996c589a9e435f21a4742c692d49b392c001740083cd&lt;/code>&lt;/p>
 &lt;/details>
 &lt;/aside>
 &lt;p>Run every command on this page from one of:&lt;/p>
@@ -10474,7 +10578,7 @@ and its output.&lt;/p>
 &lt;/div>
 &lt;p class="docs-files__summary">Two FDS decks, the T-junction and the ISO 20414 corridor, the hand-drawn walkable area of the T-junction, pinned package versions and a README.txt with the commands and the expected result.&lt;/p>
 &lt;dl class="docs-files__facts">
-&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/e0b3951b67364ca732c75100d8754f0e8009f9af">&lt;code>e0b3951&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
+&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/de622b83656cec9539c98abfa3a627e3df951d6a">&lt;code>de622b8&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>FDS&lt;/dt>&lt;dd>not needed&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>pyFDS-Evac run&lt;/dt>&lt;dd>a few seconds per run&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>Expected result&lt;/dt>&lt;dd>&lt;code>Simulation finished in 34.70 s (40/40 evacuated).&lt;/code>&lt;br>&lt;code>Simulation finished in 89.12 s (20/20 evacuated).&lt;/code>&lt;br>&lt;span class="docs-files__note">made at commit &lt;code>29be041c&lt;/code>&lt;/span>&lt;/dd>&lt;/div>
@@ -10490,7 +10594,7 @@ and its output.&lt;/p>
 &lt;li>&lt;code>assets/t_junction/geometry.wkt&lt;/code>: the hand-drawn walkable area, to compare with the derived one (step 2)&lt;/li>
 &lt;li>&lt;code>assets/ISO-table21/ISO-table21.fds&lt;/code>: plain FDS deck with no exit (step 4)&lt;/li>
 &lt;/ul>
-&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">7b1e8d6be7b4893336a9b7df052d9c77f69f70bcf3c07bb74d4961d46ae7d4da&lt;/code>&lt;/p>
+&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">63c66b596cbbc0d34a5e7d356da112aea3ab80626c15cdf2a4a344b50e0054c4&lt;/code>&lt;/p>
 &lt;/details>
 &lt;/aside>
 &lt;p>Install the packages of the zip&amp;rsquo;s &lt;code>requirements.txt&lt;/code>, which include
@@ -30325,7 +30429,7 @@ not finish, and do not use its time as a value censored at
 &lt;/div>
 &lt;p class="docs-files__summary">The example script, the two scenarios, the FDS deck of part 2, run.py, pinned package versions and a README.txt with the commands and the expected result. FDS output is not included: a clone of the repository has it, or you write it with FDS in about 30 s.&lt;/p>
 &lt;dl class="docs-files__facts">
-&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/e0b3951b67364ca732c75100d8754f0e8009f9af">&lt;code>e0b3951&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
+&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/de622b83656cec9539c98abfa3a627e3df951d6a">&lt;code>de622b8&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>FDS&lt;/dt>&lt;dd>you run it; the page used &lt;code>FDS-6.10.1-0-g12efa16-release&lt;/code>, 30 s wall clock, one process, on an Apple M3 Pro, macOS&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>pyFDS-Evac run&lt;/dt>&lt;dd>about 10 s&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>Expected result&lt;/dt>&lt;dd>&lt;code>mean = 44.5 s, SD = 1.8 s&lt;/code>&lt;br>&lt;code>min-max = 41.5-46.0 s&lt;/code>&lt;br>&lt;code>95th percentile = 46.0 s&lt;/code>&lt;br>&lt;code>exit times [], incapacitated 1, remaining 1&lt;/code>&lt;br>&lt;span class="docs-files__note">made at commit &lt;code>9c820e0f&lt;/code>&lt;/span>&lt;/dd>&lt;/div>
@@ -30349,7 +30453,7 @@ not finish, and do not use its time as a value censored at
 &lt;li>&lt;code>assets/iso_table22_coupled/geometry.wkt&lt;/code>: walkable area of the gas room&lt;/li>
 &lt;li>&lt;code>assets/iso_table22_coupled/README.md&lt;/code>: what the gas room is and where it comes from&lt;/li>
 &lt;/ul>
-&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">8e480a871f86b0b0747933fa77565580470797fa6458f3c199e0ddbe2a359357&lt;/code>&lt;/p>
+&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">d97b60b132e233392e994c5b0fbd24b8450fccece7d51d715a9414285ec0fa80&lt;/code>&lt;/p>
 &lt;/details>
 &lt;/aside>
 &lt;p>The zip holds the decks but no FDS output; its &lt;code>README.txt&lt;/code> runs the
@@ -31979,7 +32083,7 @@ existed.&lt;/p>
 &lt;/div>
 &lt;p class="docs-files__summary">The three FDS decks, the analysis and figure scripts, pinned package versions and a README.txt with the commands, the runtimes and the expected result. FDS output is not included.&lt;/p>
 &lt;dl class="docs-files__facts">
-&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/e0b3951b67364ca732c75100d8754f0e8009f9af">&lt;code>e0b3951&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
+&lt;div>&lt;dt>Built from&lt;/dt>&lt;dd>pyFDS-Evac &lt;a href="https://github.com/PedestrianDynamics/pyFDS-Evac/commit/de622b83656cec9539c98abfa3a627e3df951d6a">&lt;code>de622b8&lt;/code>&lt;/a>; &lt;code>requirements.txt&lt;/code> pins the packages of &lt;code>uv.lock&lt;/code>&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>FDS&lt;/dt>&lt;dd>you run it; the page used &lt;code>FDS-6.10.1-0-g12efa16-release&lt;/code>, 11 s (uniform), 13 s (layer) and 306 s (burner) wall clock with 4 MPI processes on an Apple M3 Pro, macOS&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>pyFDS-Evac run&lt;/dt>&lt;dd>a few seconds; no evacuation is run&lt;/dd>&lt;/div>
 &lt;div>&lt;dt>Expected result&lt;/dt>&lt;dd>&lt;code>| case | z (m) | facing | q/U min / median / max | excess min / median / max |&lt;/code>&lt;br>&lt;code>| uniform | 1.6 | up | 0.250 / 0.250 / 0.250 | 0.250 / 0.250 / 0.250 |&lt;/code>&lt;br>&lt;code>| layer | 1.6 | up | 0.404 / 0.416 / 0.417 | 0.438 / 0.450 / 0.451 |&lt;/code>&lt;br>&lt;code>| burner | 1.6 | px | 0.395 / 0.530 / 0.570 | 0.625 / 0.789 / 0.859 |&lt;/code>&lt;br>&lt;span class="docs-files__note">made at commit &lt;code>9c820e0f&lt;/code>&lt;/span>&lt;/dd>&lt;/div>
@@ -31997,7 +32101,7 @@ existed.&lt;/p>
 &lt;li>&lt;code>scripts/verification/heat_radiometer.py&lt;/code>: prints the q/U table of the page&lt;/li>
 &lt;li>&lt;code>scripts/verification/heat_radiometer_figures.py&lt;/code>: draws the page&amp;#39;s figure&lt;/li>
 &lt;/ul>
-&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">9c0123337e720c7e997142ab71650b7e4f3e162401a2921588ccbe8393b3c844&lt;/code>&lt;/p>
+&lt;p class="docs-files__note">&lt;code>README.txt&lt;/code> lists the exact versions and the commands. SHA-256: &lt;code class="docs-files__hash">28b4c1254584473b54af517e78a958cc5f39cf9747ed03a425377fbba29e5954&lt;/code>&lt;/p>
 &lt;/details>
 &lt;/aside>
 &lt;p>The FDS output is not in the repository. Either get it from the project&amp;rsquo;s
