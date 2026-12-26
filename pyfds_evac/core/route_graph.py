@@ -680,14 +680,17 @@ def hard_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
     )
 
 
-def free_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
-    """Spawn areas whose journeys are ``"allocation": "free"``.
+def free_nodes(raw: Mapping[str, Any]) -> dict[str, frozenset[str]]:
+    """Spawn areas with ``"allocation": "free"`` journeys, and the exits drawn.
 
-    Their journeys draw the routes and allocate no exit. Raises ValueError for
-    a spawn area that mixes ``free`` with another allocation.
+    The exits are those the area's own journeys reach, not those another
+    area's journey reaches from a shared checkpoint. Raises ValueError for a
+    spawn area that mixes ``free`` with another allocation.
     """
     journeys = [j for j in raw.get("journeys") or [] if isinstance(j, Mapping)]
-    nodes = set()
+    transitions = [t for t in raw.get("transitions") or [] if isinstance(t, Mapping)]
+    exits = raw.get("exits") or {}
+    nodes = {}
     for dist_id in raw.get("distributions") or {}:
         through = {
             str(j.get("id")): journey_allocation(j)
@@ -702,8 +705,9 @@ def free_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
                 f"allocation: {through}. Set 'free' on all of its journeys or on "
                 "none."
             )
-        nodes.add(dist_id)
-    return frozenset(nodes)
+        own = [t for t in transitions if str(t.get("journey_id")) in through]
+        nodes[dist_id] = frozenset(_reachable_exits(dist_id, own, exits))
+    return nodes
 
 
 def allocated_exit(
@@ -727,13 +731,13 @@ def allocated_exit(
     return stage
 
 
-def with_only_exit(graph: StageGraph, exit_id: str) -> StageGraph:
-    """A copy of *graph* without the exits other than *exit_id*.
+def with_only_exits(graph: StageGraph, exit_ids: Iterable[str]) -> StageGraph:
+    """A copy of *graph* without the exits other than *exit_ids*.
 
     The nodes go too, not only the edges into them: an agent that knows such
     an exit could otherwise wander or return to it. *graph* is left as it is.
     """
-    others = {e for e in graph.exit_nodes() if e != exit_id}
+    others = set(graph.exit_nodes()) - set(exit_ids)
     nodes = {k: node for k, node in graph.nodes.items() if k not in others}
     edges = {
         src: [e for e in out if e.target not in others]

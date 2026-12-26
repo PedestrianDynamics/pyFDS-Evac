@@ -83,7 +83,8 @@ The weights set each agent's starting journey and the split of the counts at
 spawn. With rerouting on, the default of `run.py`, an agent leaves its
 journey's exit for a clearly cheaper one, so the shares need not carry over to
 the exits taken. `"allocation": "hard"` keeps them, and so does
-`--no-enable-rerouting`, unless an exit is closed or unknown to the agent. See
+`--no-enable-rerouting`, unless an exit is closed or unknown to the agent.
+With `"allocation": "free"` the route cost picks the exits in every case. See
 [`allocation`](#journeys-allocation),
 [Journey splits](#journey-splits-waypoint_routing) and
 [Models › Routing](/models/routing.md).
