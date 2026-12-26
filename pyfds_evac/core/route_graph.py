@@ -699,16 +699,19 @@ def allocated_exit(
 
 
 def with_only_exit(graph: StageGraph, exit_id: str) -> StageGraph:
-    """A copy of *graph* without the edges into exits other than *exit_id*.
+    """A copy of *graph* without the exits other than *exit_id*.
 
-    *graph* is left as it is, and the copy shares its nodes.
+    The nodes go too, not only the edges into them: an agent that knows such
+    an exit could otherwise wander or return to it. *graph* is left as it is.
     """
     others = {e for e in graph.exit_nodes() if e != exit_id}
+    nodes = {k: node for k, node in graph.nodes.items() if k not in others}
     edges = {
         src: [e for e in out if e.target not in others]
         for src, out in graph.edges.items()
+        if src not in others
     }
-    return replace(graph, edges=edges)
+    return replace(graph, nodes=nodes, edges=edges)
 
 
 def _exits_reached(graph: StageGraph, start: str) -> set[str]:

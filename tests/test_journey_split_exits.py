@@ -173,6 +173,23 @@ def test_a_hard_agent_keeps_an_exit_closing_mid_run(mode, tmp_path, monkeypatch)
     assert routes == []
 
 
+@pytest.mark.parametrize("mode", ["explore", "return", "default_route"])
+def test_a_hard_agent_that_knows_only_a_rival_does_not_take_it(
+    mode, tmp_path, monkeypatch
+):
+    """Every agent knows the east exit only; the west ones may not use it."""
+    raw = _deck("hard")
+    for dist in raw["distributions"].values():
+        dist["parameters"] |= {
+            "familiarity": "discovery",
+            "entrance": "east",
+            "no_known_exit": mode,
+        }
+    history, _ = _run("run_on", raw, tmp_path, monkeypatch)
+    west = 2 * WEST if mode == "default_route" else 0
+    assert _exits(history) == Counter(east=2 * EAST) + Counter(west=west)
+
+
 def test_a_replayed_exit_outranks_a_hard_journey(tmp_path):
     path = tmp_path / "config.json"
     path.write_text(json.dumps(_deck("hard")), encoding="utf-8")
