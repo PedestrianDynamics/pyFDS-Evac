@@ -1,0 +1,35 @@
+name: Blablador Code Review
+
+# Posts a review by Blablador (Helmholtz AI, JSC) as a pull request comment.
+# It runs once when a pull request opens or leaves draft. To run it again, or
+# on a pull request from a fork, a maintainer comments /blablador-review.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    # The called workflow cancels a running review of the same pull request
+    # before it checks the comment, so other comments must not reach it.
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event.issue.pull_request &&
+       startsWith(github.event.comment.body, '/blablador-review'))
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    # main at 2026-12-23; the repository has no release tags.
+    uses: HelmholtzAI-FZJ/blablador-review/.github/workflows/blablador-review.yml@8ffe7cb9532c488776ac575ad9bbd2ea97491ccf
+    with:
+      bla_repository: surak/blablador-ios
+      bla_version: v4.2.0
+      model: deepseek-v4.1-flash-at-hzdr
+      fallback_model: alias-large
+    secrets:
+      BLABLADOR_API_KEY: ${{ secrets.BLABLADOR_API_KEY }}
