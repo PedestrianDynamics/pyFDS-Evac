@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Upgrading
+
+- Weighted journeys to different exits now take effect (#1050), so exit
+  shares of such decks change. Without rerouting (`--no-enable-rerouting`,
+  `--smoke-blind`, `run_scenario()` without a `reroute_config`) every journey
+  agent now keeps its journey's exit unless it is closed or unknown to the
+  agent; before, a cheaper exit replaced it at spawn. A deck whose weights
+  are placeholders sets `"allocation": "free"` on its journeys (#1052).
+
+### Added
+
+- `"allocation": "free"` on a journey: it draws the routes and allocates no
+  exit, so the route cost picks the exit among those the spawn area's journeys
+  reach, with and without rerouting (#1052). It must be set on all journeys of
+  a spawn area or on none. The Schröder 2015 route decks and the T-junction
+  `config_initial_pre*` decks set it and keep their published results.
+
+### Fixed
+
+- The exit a journey allocates belongs to the agent, not to the spawn area
+  (#1050). When the journeys of one spawn area ended at different exits, the
+  allocation was dropped at spawn and the exits were those of a deck without
+  journeys. Now `"allocation": "hard"` keeps each agent on its journey's exit
+  for the whole run, the default `"preference"` yields only to an exit below
+  `exit_switch_anchor` times the allocated route and writes an
+  `allocation_preference` row, and without rerouting the drawn exits stand.
+
 ## [0.9.0] - 2026-11-21
 
 ### Upgrading

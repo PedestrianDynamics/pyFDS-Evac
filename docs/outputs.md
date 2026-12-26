@@ -15,6 +15,7 @@ fields of the `ScenarioResult` that `run_scenario()` returns.
 | Run manifest | with `--output-sqlite` | always | one JSON object, `<stem>.manifest.json` beside the SQLite |
 | `agent_scalars` table | inside the SQLite | a FED track ran | one per agent per FED update |
 | `agent_exits` table | inside the SQLite | always | one per agent that left |
+| `agent_distributions` table | inside the SQLite | a distribution has a `population` key | one per agent placed at the start |
 | Smoke history | `--output-smoke-history CSV` | a smoke model ran (`--fds-dir` with an extinction slice, or `--constant-extinction`) | one per agent per `--smoke-update-interval` |
 | FED history | `--output-fed-history CSV` | the gas FED or the heat FED ran | one per agent per `--smoke-update-interval` |
 | Route history | `--output-route-history CSV` | rerouting is on (the default), or an exit has `open_from_s` or `closed_after_s`; without rerouting it then holds only the rows of agents whose exit is closed: `exit_closed`, `initial` (exit not open yet) or `default_route` ([#395](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/395)) | one per change of target: switch, fallback, better path, explore or wander; `initial` only when an agent without an exit is first given one, so a deck whose agents start with an exit can write a file with only its header |
@@ -59,6 +60,19 @@ Every file, and the trajectory of the exported Python script, also holds
 (`ScenarioResult.exit_times`). An agent still inside at the end has no row.
 `pyfds_evac.analysis.load_exit_times` reads it for the RSET
 map ([ASET/RSET maps](aset-rset-maps.md)).
+
+When at least one distribution of the scenario has a `population` key in its
+`parameters` ([Scenario JSON](scenario-json.md#spawn-areas-distributionsidparameters)),
+the file also holds a table, `agent_distributions(id, distribution)`: the key of the
+distribution each agent placed at the start came from, for example
+`jps-distributions_0` (`ScenarioResult.agent_distributions`). `id` is the
+JuPedSim agent id, as in the trajectory. Flow-spawned agents
+(`use_flow_spawning`, `flow_schedule`) are not listed, so a deck that
+spawns only by flow writes an empty table. The table is written even
+then, so an empty table differs from a run without the key. The
+value of `population` is not read: its presence switches the table on, and
+a run without the key leaves the file as it was. `assets/station_fahy/validate.py`
+reads the table to attribute each agent to its distribution.
 
 ## Run manifest
 
@@ -210,7 +224,7 @@ not written to the CSV. How to read it:
 | Column | Meaning |
 |---|---|
 | `time_s`, `agent_id` | when, and who |
-| `old_exit`, `new_exit` | exit before and after; `new_exit` is a node for `explore`, `wander`, `return` and `stay`. `old_exit` is empty for `explore`, `wander`, `return` and `stay`, for an `initial` row, and for a `default_route` row at spawn. The first exit an agent takes writes a row only as a `default_route` row at spawn, an `initial` row at a re-evaluation, or an `allocation_preference` row at spawn (the opening choice moves an agent of a preference area off its allocated exit, which is then `old_exit`); any other opening choice, including one that overrides the exit a journey scripts, writes none. The paragraphs below say when each is written. An agent that leaves its default route for another exit while the default exit is open has the default exit as `old_exit` |
+| `old_exit`, `new_exit` | exit before and after; `new_exit` is a node for `explore`, `wander`, `return` and `stay`. `old_exit` is empty for `explore`, `wander`, `return` and `stay`, for an `initial` row, and for a `default_route` row at spawn. The first exit an agent takes writes a row only as a `default_route` row at spawn, an `initial` row at a re-evaluation, or an `allocation_preference` row at spawn (the opening choice moves an agent off the exit its journey allocates, which is then `old_exit`); any other opening choice writes none. The paragraphs below say when each is written. An agent that leaves its default route for another exit while the default exit is open has the default exit as `old_exit` |
 | `old_cost`, `new_cost` | ranking cost of the two routes, rounded to 4 decimals; `old_cost` is empty when there was none |
 | `reason` | `initial`, `default_route`, `allocation_preference`, `fed_reroute`, `smoke_reroute`, `exit_closed`, `exit_opened`, `learned_exit`, `congestion`, `shorter_path`, `exit_unreachable`, `resume`, `fallback`, `better_path`, `explore`, `wander`, `return` or `stay` |
 
@@ -373,6 +387,7 @@ Four things to keep in mind:
   `fed_cumulative` column is all zero. Check `metrics["fed_enabled"]`, or the
   `FED is disabled` warning
   ([#137](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/137)).
-- **The progress line counts planned agents.** With flow spawning it can show
-  more agents than the final summary, which counts those actually spawned
-  ([#279](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/279)).
+- **The progress line counts planned agents.** With flow spawning it names
+  its denominator, `Evacuated 142/200 planned`, and can show more agents
+  than the final summary, which counts those actually spawned. Runs
+  without flow sources print `Evacuated 1/1`.

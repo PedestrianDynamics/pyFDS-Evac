@@ -63,7 +63,7 @@ expected no switch). Any switch would be listed with its ``switch_reason``.
 Pinned occupants: one occupant of room 4 at the east end of the room, 8.9 m
 from the secondary exit and 10.0 m from the main one by the navmesh (ratio
 0.885, below the anchor), takes the secondary exit under the preference rule
-and keeps the main one under ``"allocation": "hard"``.
+and keeps the main one under ``"allocation": "hard"`` or without rerouting.
 
 Fire variant (issue #850, allocation under smoke). A step extinction field
 switches on at t = 5 s in the main passage, a box x in [-3.8, -2.7] m,
@@ -426,13 +426,18 @@ def test_predictive_reading_differs_in_rooms_4_and_10():
 PINNED_ROOM_4 = {4: (1.95, 0.85)}
 
 
-@pytest.mark.parametrize("rerouting", [False, True], ids=["off", "on"])
-def test_occupant_below_the_anchor_takes_the_secondary_exit(rerouting):
-    """Secondary 8.9 m, main 10.0 m: 0.885 of the allocated cost, below 0.9."""
+@pytest.mark.parametrize(
+    ("rerouting", "taken"), [(False, MAIN), (True, SECONDARY)], ids=["off", "on"]
+)
+def test_occupant_below_the_anchor_takes_the_secondary_exit(rerouting, taken):
+    """Secondary 8.9 m, main 10.0 m: 0.885 of the allocated cost, below 0.9.
+
+    Without rerouting the allocated exit stands (#1050).
+    """
     run = _run(rerouting=rerouting, pins=PINNED_ROOM_4)
     seen = run["per_room"][4]
-    assert seen["assigned"] == [SECONDARY]
-    assert seen["final"] == [SECONDARY]
+    assert seen["assigned"] == [taken]
+    assert seen["final"] == [taken]
     assert run["evacuated"] == 1
 
 

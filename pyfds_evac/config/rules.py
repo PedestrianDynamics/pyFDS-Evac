@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
 from . import messages
-from .parameters import is_set_value, option, parameter
+from .parameters import is_set_value, option, parameter, seed_out_of_range
 
 GAS_SLICES = ("co", "co2", "o2")
 
@@ -47,12 +47,14 @@ class FdsFacts:
     ``integrated_intensity``). ``horizon`` is ``(last time, output interval)``
     [s] or None. ``slice_heights`` maps each FDS quantity name to the
     mid-heights [m] of its horizontal slices, in declaration order (empty
-    when unknown: no height warning is predicted).
+    when unknown: no height warning is predicted). ``start`` is the latest
+    first frame time [s] over the slices, or None.
     """
 
     slices: frozenset[str]
     horizon: tuple[float, float] | None = None
     slice_heights: Mapping[str, tuple[float, ...]] = field(default_factory=dict)
+    start: float | None = None
 
     def has(self, quantity: str) -> bool:
         return quantity in self.slices
@@ -72,6 +74,7 @@ class FdsFacts:
         from pyfds_evac.core.fds_inventory import inspect_fds_quantities
         from pyfds_evac.core.fds_sampling import (
             fds_output_horizon,
+            fds_output_start,
             horizontal_slice_heights,
         )
 
@@ -80,6 +83,7 @@ class FdsFacts:
             frozenset(inventory.canonical_slice_names()),
             fds_output_horizon(fds_dir),
             horizontal_slice_heights(fds_dir),
+            fds_output_start(fds_dir),
         )
 
 
@@ -87,6 +91,7 @@ class _Unknown:
     """No FDS inventory read yet: every slice counts as present."""
 
     horizon = None
+    start = None
 
     def has(self, quantity: str) -> bool:
         return True
@@ -216,11 +221,14 @@ class ConfigIssue:
 
 
 def check_options(opts: Any) -> list[ConfigIssue]:
-    """The option conflicts ``validate_opts`` rejects (D25, D26, D19), in order.
+    """The option errors ``validate_opts`` rejects (D25, D26, D19, D34), in order.
 
     ``validate_opts`` raises the first; front ends may show them all.
     """
     issues: list[ConfigIssue] = []
+    seed = option(opts, "seed")
+    if seed_out_of_range(seed):
+        issues.append(ConfigIssue("D34", "seed", messages.seed_out_of_range(seed), "F"))
     if option(opts, "vis_cache") and not option(opts, "enable_rerouting"):
         issues.append(
             ConfigIssue("D25", "vis_cache", messages.VIS_CACHE_NEEDS_REROUTING, "F")
@@ -293,6 +301,17 @@ def height_warnings(
         if text is not None:
             found.append(text)
     return found
+
+
+def start_late(opts: Any, fds: Any) -> str | None:
+    """D36: how the FDS output starts after t = 0, or None."""
+    from pyfds_evac.core.fds_sampling import FDS_START_TOLERANCE_S
+
+    fds_dir = option(opts, "fds_dir")
+    start = getattr(fds, "start", None)
+    if not fds_dir or start is None or start <= FDS_START_TOLERANCE_S:
+        return None
+    return messages.fds_start_late(fds_dir, start)
 
 
 def horizon_overrun(opts: Any, max_time: Any, fds: Any) -> str | None:
@@ -770,6 +789,17 @@ def speed_alias_issue(raw: Mapping[str, Any]) -> ConfigIssue | None:
     return None
 
 
+def distribution_value_issue(raw: Mapping[str, Any]) -> ConfigIssue | None:
+    """A distribution enum or ``*_std`` value the run cannot act on (#1033)."""
+    from pyfds_evac.core.agent_params import check_distribution_values
+
+    try:
+        check_distribution_values(raw)
+    except ValueError as exc:
+        return ConfigIssue("B", None, str(exc), "S")
+    return None
+
+
 def no_known_exit_value_issue(raw: Mapping[str, Any]) -> ConfigIssue | None:
     """A distribution's ``no_known_exit`` that is not a mode (#610)."""
     from pyfds_evac.core.cognitive_map import distribution_no_known_exit
@@ -827,6 +857,7 @@ def scenario_issue(raw: Mapping[str, Any]) -> ConfigIssue | None:
     return (
         dt_issue(raw)
         or speed_alias_issue(raw)
+        or distribution_value_issue(raw)
         or routing_issue(raw)
         or no_known_exit_value_issue(raw)
         or entrance_value_issue(raw)

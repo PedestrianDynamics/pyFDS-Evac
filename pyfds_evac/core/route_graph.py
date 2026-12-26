@@ -7,10 +7,10 @@ import logging
 import math
 import numbers
 import weakref
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Container, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from enum import Enum
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 from shapely.geometry import Polygon
@@ -24,6 +24,9 @@ from .smoke_speed import (
     speed_factor_from_extinction,
 )
 from .time_step import TIME_EPS_S
+
+if TYPE_CHECKING:
+    from .cognitive_map import AgentCognitiveMap
 
 _logger = logging.getLogger(__name__)
 
@@ -600,11 +603,14 @@ def _wire_by_type(
 
 ALLOCATION_PREFERENCE = "preference"
 ALLOCATION_HARD = "hard"
-_ALLOCATIONS = (ALLOCATION_PREFERENCE, ALLOCATION_HARD)
+ALLOCATION_FREE = "free"
+_ALLOCATIONS = (ALLOCATION_PREFERENCE, ALLOCATION_HARD, ALLOCATION_FREE)
 
 
 def journey_allocation(journey: Mapping[str, Any]) -> str:
     """How binding a journey's exit is: ``"preference"`` (default) or ``"hard"``.
+
+    ``"free"`` allocates no exit: the journey only draws the routes.
 
     Raises ValueError naming the journey for any other value.
     """
@@ -638,7 +644,7 @@ def preference_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
     """Spawn areas whose agents hold their journey's exit as a preference.
 
     A spawn area qualifies when its transitions reach exactly one exit, no
-    journey through it is ``"allocation": "hard"``, and the deck has a second
+    journey through it is ``"hard"`` or ``"free"``, and the deck has a second
     exit to prefer. Raises ValueError for an invalid ``allocation`` value on
     any journey, whatever the deck.
     """
@@ -653,11 +659,92 @@ def preference_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
         through = [
             a for j, a in zip(journeys, allocations) if dist_id in j.get("stages", [])
         ]
-        if not through or ALLOCATION_HARD in through:
+        if not through or {ALLOCATION_HARD, ALLOCATION_FREE} & set(through):
             continue
         if len(_reachable_exits(dist_id, transitions, exits)) == 1:
             nodes.add(dist_id)
     return frozenset(nodes)
+
+
+def hard_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
+    """Spawn areas with an ``"allocation": "hard"`` journey through them."""
+    hard = [
+        j.get("stages", [])
+        for j in raw.get("journeys") or []
+        if isinstance(j, Mapping) and journey_allocation(j) == ALLOCATION_HARD
+    ]
+    return frozenset(
+        dist_id
+        for dist_id in raw.get("distributions") or {}
+        if any(dist_id in stages for stages in hard)
+    )
+
+
+def free_nodes(raw: Mapping[str, Any]) -> dict[str, frozenset[str]]:
+    """Spawn areas with ``"allocation": "free"`` journeys, and the exits drawn.
+
+    The exits are those the area's own journeys reach, not those another
+    area's journey reaches from a shared checkpoint. Raises ValueError for a
+    spawn area that mixes ``free`` with another allocation.
+    """
+    journeys = [j for j in raw.get("journeys") or [] if isinstance(j, Mapping)]
+    transitions = [t for t in raw.get("transitions") or [] if isinstance(t, Mapping)]
+    exits = raw.get("exits") or {}
+    nodes = {}
+    for dist_id in raw.get("distributions") or {}:
+        through = {
+            str(j.get("id")): journey_allocation(j)
+            for j in journeys
+            if dist_id in j.get("stages", [])
+        }
+        if ALLOCATION_FREE not in through.values():
+            continue
+        if set(through.values()) != {ALLOCATION_FREE}:
+            raise ValueError(
+                f"Spawn area {dist_id!r} mixes 'allocation': 'free' with another "
+                f"allocation: {through}. Set 'free' on all of its journeys or on "
+                "none."
+            )
+        own = [t for t in transitions if str(t.get("journey_id")) in through]
+        nodes[dist_id] = frozenset(_reachable_exits(dist_id, own, exits))
+    return nodes
+
+
+def allocated_exit(
+    origin: str,
+    path_choices: Mapping[str, list[tuple[str, float]]],
+    exits: Container[str],
+) -> str | None:
+    """The one exit an agent's journey leads to from *origin*, or None.
+
+    None when the journey leaves a branch open, loops or ends elsewhere: it
+    then allocates no exit.
+    """
+    stage = origin
+    seen = set()
+    while stage not in exits:
+        choices = path_choices.get(stage, [])
+        if stage in seen or len(choices) != 1:
+            return None
+        seen.add(stage)
+        stage = choices[0][0]
+    return stage
+
+
+def with_only_exits(graph: StageGraph, exit_ids: Iterable[str]) -> StageGraph:
+    """A copy of *graph* without the exits other than *exit_ids*.
+
+    The nodes go too, not only the edges into them: an agent that knows such
+    an exit could otherwise wander or return to it. *graph* is left as it is.
+    """
+    others = set(graph.exit_nodes()) - set(exit_ids)
+    nodes = {k: node for k, node in graph.nodes.items() if k not in others}
+    edges = {
+        src: [e for e in out if e.target not in others]
+        for src, out in graph.edges.items()
+        if src not in others
+    }
+    return replace(graph, nodes=nodes, edges=edges)
 
 
 def _exits_reached(graph: StageGraph, start: str) -> set[str]:
@@ -708,7 +795,7 @@ def _make_edge(src_node: StageNode, tgt_node: StageNode, routing_engine) -> Stag
         # so fall back rather than lose the connection or abort the run.
         try:
             waypoints = list(routing_engine.compute_waypoints(*straight))
-        except Exception as exc:
+        except RuntimeError as exc:
             _logger.warning(
                 "Routing %s -> %s failed (%s); using a straight centroid ray",
                 src_node.stage_id,
@@ -742,6 +829,23 @@ def _polyline_length(waypoints: list[tuple[float, float]]) -> float:
     return total
 
 
+# The routing engines whose failed query has been logged: once per engine, and
+# every run builds its own.
+_ROUTING_FALLBACK_LOGGED: weakref.WeakSet = weakref.WeakSet()
+
+
+def _warn_routing_failed(routing_engine, exc: Exception) -> None:
+    """Log once per engine that a path query failed and the straight line is used."""
+    if routing_engine in _ROUTING_FALLBACK_LOGGED:
+        return
+    _ROUTING_FALLBACK_LOGGED.add(routing_engine)
+    _logger.warning(
+        "Routing query failed (%s); using straight lines where it fails "
+        "(logged once per run).",
+        exc,
+    )
+
+
 def _walkable_waypoints(routing_engine, from_xy, to_xy) -> list[tuple[float, float]]:
     """Path through the walkable area, or the straight line if unavailable.
 
@@ -753,7 +857,8 @@ def _walkable_waypoints(routing_engine, from_xy, to_xy) -> list[tuple[float, flo
         return straight
     try:
         waypoints = list(routing_engine.compute_waypoints(from_xy, to_xy))
-    except Exception:
+    except RuntimeError as exc:
+        _warn_routing_failed(routing_engine, exc)
         return straight
     if len(waypoints) < 2:
         return straight
@@ -1149,6 +1254,53 @@ def check_removed_routing_keys(routing: Mapping[str, object] | None) -> None:
     for key, message in REMOVED_ROUTING_KEYS.items():
         if routing and key in routing:
             raise ValueError(message)
+
+
+KNOWN_ROUTING_KEYS = frozenset(
+    {
+        # read by RouteCostConfig.from_routing_params
+        "cost_model",
+        "clean_extinction_threshold",
+        "clean_exit_margin",
+        "tau_max",
+        "tau_deadband",
+        "current_exit_discount",
+        "anticipate",
+        "foresight_horizon_s",
+        "fallback_switch_margin",
+        "exit_switch_anchor",
+        "w_smoke",
+        "w_fed",
+        "w_queue",
+        "fed_rejection_threshold",
+        "visibility_extinction_threshold",
+        "sampling_step_m",
+        "base_speed_m_per_s",
+        "alpha",
+        "beta",
+        "min_speed_factor",
+        "default_exit_capacity",
+        # read by run_scenario (_fed_rate_memo_flag)
+        "fed_rate_memo",
+    }
+)
+"""The ``routing`` keys a scenario may set (#1033)."""
+
+
+def warn_unknown_routing_keys(routing: Mapping[str, object] | None) -> None:
+    """Log one warning per ``routing`` key that nothing reads (#1033).
+
+    Removed keys are not reported here: they stop the run with their own
+    error (:func:`check_removed_routing_keys`).
+    """
+    for key in routing or {}:
+        if key in KNOWN_ROUTING_KEYS or key in REMOVED_ROUTING_KEYS:
+            continue
+        _logger.warning(
+            "routing: unknown key %r is ignored; check the spelling against "
+            "the scenario-json reference",
+            key,
+        )
 
 
 def _check_margin(
@@ -3077,7 +3229,7 @@ def rank_routes(
     *,
     cached_segments: dict[SegmentCacheKey, SegmentCost] | None = None,
     exit_counts: dict[str, int] | None = None,
-    cognitive_map=None,
+    cognitive_map: AgentCognitiveMap | None = None,
     agent_position: tuple[float, float] | None = None,
     current_exit: str | None = None,
     current_target: str | None = None,
@@ -4793,7 +4945,7 @@ def evaluate_and_reroute(
     cached_segments: dict[SegmentCacheKey, SegmentCost] | None = None,
     *,
     exit_counts: dict[str, int] | None = None,
-    cognitive_map=None,
+    cognitive_map: AgentCognitiveMap | None = None,
     agent_position: tuple[float, float] | None = None,
 ) -> RouteSwitch | None:
     """Evaluate routes and reroute the agent if a better exit is found.
@@ -4920,7 +5072,7 @@ def adopt_heading_exit(
     route_state: AgentRouteState,
     wait_info: dict,
     graph: StageGraph,
-    cognitive_map,
+    cognitive_map: AgentCognitiveMap | None,
     time_s: float,
 ) -> None:
     """Set the route state from the exit the agent's path ends at (#395 R-B).

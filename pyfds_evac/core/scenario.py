@@ -37,18 +37,25 @@ from shapely import wkt
 from shapely.geometry import Polygon
 
 from pyfds_evac.config import messages
+from pyfds_evac.config.parameters import seed_out_of_range
 
 if TYPE_CHECKING:
+    from .fed import DefaultFedModel, DefaultHeatFedModel, TenabilityConfig
     from .plan_view import FrameRecorder
+    from .smoke_speed import SmokeSpeedModel
+    from .visibility import VisibilityModel
 
 from .agent_params import (
     SpawnConfigError,
     _normalize_flow_schedule_entry,
     _normalized_flow_schedule,
     _spawn_value,
+    check_distribution_values,
     deck_default_number,
     max_agent_radius,
     parameters_as_dict,
+    warn_unknown_parameter_keys,
+    warn_unknown_scenario_keys,
 )
 from .agent_seed import (
     INITIAL_ORIGIN,
@@ -113,7 +120,7 @@ from .fds_coverage import (
     model_samplers,
     route_length_outside,
 )
-from .fds_sampling import FdsHorizonError
+from .fds_sampling import FdsDataError, FdsHorizonError
 from .fed import (
     DefaultFedInputs,
     HeatFedInputs,
@@ -147,6 +154,8 @@ from .route_graph import (
     count_route_switches,
     end_look,
     evaluate_and_reroute,
+    free_nodes,
+    hard_nodes,
     look_radius,
     looking,
     preference_nodes,
@@ -155,6 +164,8 @@ from .route_graph import (
     should_reevaluate,
     stage_closed,
     terminal_exit,
+    warn_unknown_routing_keys,
+    with_only_exits,
     with_rival_edges,
 )
 from .smoke_speed import ConstantExtinctionField, sample_accepts_free_speed
@@ -1171,7 +1182,7 @@ class ProgressEvent:
     clock in seconds, ``wall_time`` is real elapsed seconds since the run
     started, and ``pct`` is the integer evacuation percentage.
     ``incapacitated`` counts agents incapacitated so far and ``not_spawned``
-    flow agents still to enter (provisional fields, 0.3.0).
+    flow agents still to enter.
     Samples are taken while agents remain: when a run ends with the last
     agent leaving, the last event has ``evacuated < total``, so ``pct`` does
     not reach 100. In runs that end at the time limit or in deadlock, the
@@ -1227,15 +1238,15 @@ class ScenarioResult:
     knowledge_history: list[dict[str, Any]] | None = None
     manifest_file: str | None = None
     exit_history: list[dict[str, Any]] | None = None
-    # What the run used (seed, models built); provisional, see
+    # What the run used (seed, models built); see
     # manifest.run_settings.
     run_settings: dict[str, Any] | None = None
-    # Agents incapacitated during the run (gas or heat); provisional.
+    # Agents incapacitated during the run (gas or heat).
     agents_incapacitated: int = 0
     # One row per agent with a pre-movement time; see pre_evacuation_rows.
     pre_evacuation_times: list[dict[str, Any]] | None = None
     # Distribution key of every agent placed at the start (flow-spawned agents
-    # are not listed); provisional.
+    # are not listed).
     agent_distributions: dict[int, str] | None = None
     # Simulation time [s] at which JuPedSim removed each agent that left
     # through an exit; an agent still inside at the end has no entry.
@@ -1364,12 +1375,14 @@ class ScenarioResult:
 
     def cleanup(self):
         """Delete the temporary SQLite trajectory file and its manifest."""
-        if self.sqlite_file and os.path.exists(self.sqlite_file):
-            os.unlink(self.sqlite_file)
-            self.sqlite_file = None
-        if self.manifest_file and os.path.exists(self.manifest_file):
-            os.unlink(self.manifest_file)
-            self.manifest_file = None
+        try:
+            if self.sqlite_file and os.path.exists(self.sqlite_file):
+                os.unlink(self.sqlite_file)
+                self.sqlite_file = None
+        finally:
+            if self.manifest_file and os.path.exists(self.manifest_file):
+                os.unlink(self.manifest_file)
+                self.manifest_file = None
 
 
 # The exit an agent's scripted plan ends at; route_graph owns it so the
@@ -1506,6 +1519,7 @@ def _assign_initial_exit(
     rival_graph: "StageGraph | None" = None,
     anchor_config: RerouteConfig | None = None,
     route_history: list | None = None,
+    keep_allocated: bool = False,
 ) -> str | None:
     """Point a freshly spawned agent at the best exit *it knows about*.
 
@@ -1530,13 +1544,16 @@ def _assign_initial_exit(
     that exit, or the shortest graph path to it when the exit is outside the
     agent's map. Raises ExitReplayError when the exit cannot be reached.
 
-    With *rival_graph* the agent's allocated exit is a preference: routes are
-    ranked on that graph, which offers the other exits too, with the allocated
-    exit as the current one. The agent keeps it unless the exit-switch anchor
-    of *anchor_config* (the cost model's by default) lets a rival replace it.
-    The cognitive map is still made from *graph*. A replayed exit is followed
-    as it is. When a rival replaces the allocated exit, an
-    ``allocation_preference`` row is appended to *route_history*.
+    The exit the agent's journey ends at (``allocated_exit``) is a preference:
+    routes are ranked with it as the current exit. The agent keeps it unless
+    the exit-switch anchor of *anchor_config* (the cost model's by default)
+    lets a rival replace it. With *keep_allocated* no cost replaces it, only
+    its absence from the ranking (closed or not in the agent's map). When a
+    rival replaces it, an ``allocation_preference`` row is appended to
+    *route_history*. A replayed exit is followed as it is.
+
+    With *rival_graph* routes are ranked on that graph instead of *graph*;
+    the cognitive map is still made from *graph*.
 
     Returns the exit the agent is now heading for, or None when it knows no
     reachable exit, in which case the geometric assignment is left in place.
@@ -1563,7 +1580,10 @@ def _assign_initial_exit(
         cognitive_maps[agent_id] = cmap
 
     rank_graph = graph if rival_graph is None else rival_graph
-    allocated = None if rival_graph is None else terminal_exit(wait_info, graph.nodes)
+    allocated = wait_info.get("allocated_exit")
+    # An agent of a free spawn area has ``only_exits`` and no exit to hold.
+    if allocated is None and rival_graph is not None and "only_exits" not in wait_info:
+        allocated = terminal_exit(wait_info, graph.nodes)
     ranked = rank_routes(
         rank_graph,
         spawn_node,
@@ -1592,7 +1612,7 @@ def _assign_initial_exit(
     best = candidates[0]
     if allocated is not None:
         config = anchor_config or RerouteConfig(cost_config=cost_config)
-        best = _hold_allocation(best, ranked, allocated, config)
+        best = _hold_allocation(best, ranked, allocated, config, keep_allocated)
     if not _apply_initial_path(wait_info, list(best.path)):
         return None
     if (
@@ -1605,18 +1625,23 @@ def _assign_initial_exit(
     return best.exit_id
 
 
-def _hold_allocation(best, ranked: list, allocated: str, config: RerouteConfig):
+def _hold_allocation(
+    best, ranked: list, allocated: str, config: RerouteConfig, keep: bool = False
+):
     """The route an agent allocated to *allocated* takes, given the *best* ranked.
 
     Rank 1 alone cannot say: in clear air every optical depth is zero, so a
     rival a hair cheaper would rank first. The allocated route stays unless
     the exit-switch anchor lets *best* replace it; it is also dropped when it
-    is not ranked at all (its exit is closed or out of the agent's map).
+    is not ranked at all (its exit is closed or out of the agent's map). With
+    *keep* only the latter applies.
     """
     if best.exit_id == allocated:
         return best
     held = next((rc for rc in ranked if rc.exit_id == allocated), None)
-    if held is None or _anchor_allows(best, held, config):
+    if held is None:
+        return best
+    if not keep and _anchor_allows(best, held, config):
         return best
     return held
 
@@ -2004,6 +2029,11 @@ def load_scenario(path: str) -> Scenario:
 
     check_journey_transitions(data)
     preference_nodes(data)
+    free_nodes(data)
+    check_distribution_values(data)
+    warn_unknown_parameter_keys(data)
+    warn_unknown_scenario_keys(data)
+    warn_unknown_routing_keys(data.get("routing"))
 
     sim_settings = data.get("config", {}).get("simulation_settings", {})
     sim_params = sim_settings.get("simulationParams", {})
@@ -2082,14 +2112,14 @@ def run_scenario(
     scenario: Scenario,
     *,
     seed: int | None = None,
-    smoke_speed_model=None,
-    fed_model=None,
-    heat_fed_model=None,
-    tenability_config=None,
+    smoke_speed_model: "SmokeSpeedModel | None" = None,
+    fed_model: "DefaultFedModel | None" = None,
+    heat_fed_model: "DefaultHeatFedModel | None" = None,
+    tenability_config: "TenabilityConfig | None" = None,
     reroute_config: RerouteConfig | None = None,
     collect_route_cost_history: bool = False,
     collect_cognitive_map_history: bool = False,
-    vis_model=None,
+    vis_model: "VisibilityModel | None" = None,
     progress_callback: ProgressCallback | None = None,
     smoke_blind: bool = False,
     replay_exits: Mapping[SpawnKey, str] | None = None,
@@ -2141,7 +2171,12 @@ def run_scenario(
     # An explicit cost config bypasses from_routing_params, so a removed
     # routing key is checked here whatever the overrides (#187).
     check_removed_routing_keys(scenario.raw.get("routing"))
+    # set_agent_params checks only some values; a deck edited through the API
+    # is checked here as a loaded one is (#1033).
+    check_distribution_values(scenario.raw)
     seed = seed if seed is not None else scenario.seed
+    if seed_out_of_range(seed):
+        raise ValueError(messages.seed_out_of_range(seed))
     if reroute_config is not None and reroute_config.cost_config is None:
         reroute_config = replace(
             reroute_config,
@@ -2308,6 +2343,12 @@ def run_scenario(
         # it; the cognitive map and every other use stay on the stage graph.
         rival_graph: StageGraph | None = None
         rival_sources = preference_nodes(scenario.raw)
+        # Agents of a hard spawn area are ranked on a graph per allocated exit
+        # that leads to that exit only, those of a free one on a graph with the
+        # exits drawn for it.
+        hard_sources = hard_nodes(scenario.raw)
+        free_sources = free_nodes(scenario.raw)
+        only_exits_graphs: dict[frozenset[str], StageGraph] = {}
         distribution_stage_configs: dict[str, dict[str, Any]] = {}
         reroute_debug_printed = False
         reroute_debug_samples = 0
@@ -2406,8 +2447,17 @@ def run_scenario(
             """The graph to rank on for this agent, or None for the stage graph.
 
             Rivals are visible from the spawn area of a preference node, which
-            is the ranking source until the agent's origin moves on.
+            is the ranking source until the agent's origin moves on. An agent
+            with a hard allocation sees its own exit only, and one of a free
+            spawn area the exits drawn for that area, for the whole run.
             """
+            only_exits = wait_info.get("only_exits")
+            if only_exits is not None and stage_graph is not None:
+                if only_exits not in only_exits_graphs:
+                    only_exits_graphs[only_exits] = with_only_exits(
+                        stage_graph, only_exits
+                    )
+                return only_exits_graphs[only_exits]
             if rival_graph is None:
                 return None
             source = wait_info.get("current_origin") or wait_info.get(
@@ -2435,6 +2485,14 @@ def run_scenario(
             # A replayed or smoke-blind choice is made as in clear air.
             clear_air = smoke_blind or required_exit is not None
             spawn_time = simulation.elapsed_time()
+            spawn_node = wait_info.get("current_origin")
+            if spawn_node in free_sources:
+                wait_info["allocated_exit"] = None
+            if required_exit is None and spawn_node in free_sources:
+                wait_info["only_exits"] = free_sources[spawn_node]
+            hard_exit = wait_info.get("allocated_exit")
+            if required_exit is None and hard_exit and spawn_node in hard_sources:
+                wait_info["only_exits"] = frozenset({hard_exit})
             rival = _ranking_graph(wait_info)
             chosen = _assign_initial_exit(
                 agent_id,
@@ -2458,6 +2516,7 @@ def run_scenario(
                 rival_graph=rival,
                 anchor_config=reroute_config,
                 route_history=route_history,
+                keep_allocated=reroute_config is None,
             )
             if required_exit is not None:
                 # A replayed exit is followed whether or not it is known.
@@ -2966,7 +3025,7 @@ def run_scenario(
                 if smoke_blind
                 else fed_state.get(agent_id, {}).get("cumulative", 0.0),
                 extinction_sampler=_ZERO_EXTINCTION
-                if clear_air
+                if clear_air or smoke_speed_model is None
                 else smoke_speed_model.field,
                 fed_rate_sampler=None if smoke_blind else _fed_rate_adapter,
                 config=closure_config,
@@ -3003,6 +3062,7 @@ def run_scenario(
         _active_speed_zones = active_steering_zones(direct_steering_info)
         _check_flow_variants(flow_distributions, spawning_info.get("stage_map", {}))
         total_progress_agents = initial_agent_count + sum(num_agents_per_source)
+        planned_label = " planned" if has_flow_spawning else ""
         import time as _time
 
         _wall_start = _time.monotonic()
@@ -3060,7 +3120,7 @@ def run_scenario(
                     else 0
                 )
                 print(
-                    f"\rEvacuated {evacuated_agents}/{total_progress_agents}"
+                    f"\rEvacuated {evacuated_agents}/{total_progress_agents}{planned_label}"
                     f"  sim={current_time:.1f}s"
                     f"  wall={wall_m}m{wall_s:02d}s"
                     f"  {pct}%   ",
@@ -3482,7 +3542,12 @@ def run_scenario(
 
                                 spawned_this_attempt = True
                                 break
-                            except (FdsHorizonError, ExitReplayError, SpawnKeyError):
+                            except (
+                                FdsHorizonError,
+                                FdsDataError,
+                                ExitReplayError,
+                                SpawnKeyError,
+                            ):
                                 raise
                             except Exception as err:
                                 if added:
@@ -4287,7 +4352,7 @@ def run_scenario(
         wall_elapsed = _time.monotonic() - _wall_start
         wall_m, wall_s = divmod(int(wall_elapsed), 60)
         print(
-            f"\rEvacuated {final_evacuated}/{total_progress_agents}"
+            f"\rEvacuated {final_evacuated}/{total_progress_agents}{planned_label}"
             f"  sim={simulation.elapsed_time():.1f}s"
             f"  wall={wall_m}m{wall_s:02d}s"
             f"  done   "
@@ -4423,12 +4488,14 @@ def run_scenario(
                 heat_fed_method=getattr(heat_fed_model, "method", None),
                 heat_flux_parameters=(
                     heat_fed_model.heat_flux_parameters()
-                    if getattr(heat_fed_model, "method", None) == "total-flux"
+                    if heat_fed_model is not None
+                    and getattr(heat_fed_model, "method", None) == "total-flux"
                     else None
                 ),
                 heat_clothing=(
                     heat_fed_model.convective_clothing()
-                    if hasattr(heat_fed_model, "convective_clothing")
+                    if heat_fed_model is not None
+                    and hasattr(heat_fed_model, "convective_clothing")
                     else None
                 ),
                 heat_fed_threshold_override=(

@@ -153,7 +153,8 @@ def _extinction_slice_index(fds_dir: str, slice_height_m: float) -> int:
     the walking-speed and FED samplers use, and handed to fdsvismap by its
     index in ``Simulation.slices``. fdsvismap 0.3.1 applies the same rule
     itself (fdsvismap#55); passing the index keeps one owner of the rule and
-    its height-mismatch warning.
+    its height-mismatch warning. Raises ``FdsStartError`` when that slice
+    starts after t = 0.
     """
     from .fdsreader_adapter import open_fds_simulation
 
@@ -163,6 +164,7 @@ def _extinction_slice_index(fds_dir: str, slice_height_m: float) -> int:
     chosen = fds_sampling.select_horizontal_slice(
         extinction, slice_height_m, _EXTINCTION_QUANTITY, fds_dir
     )
+    fds_sampling.check_fds_start(float(chosen.times[0]), fds_dir, _EXTINCTION_QUANTITY)
     return next(i for i, s in enumerate(slices) if s is chosen)
 
 
@@ -423,7 +425,9 @@ def _walls(piece, faces, cell_size_m: float, depth: int = 0) -> list[_Wall]:
     return walls
 
 
-def unresolved_wall(walkable, cell_size_m: float) -> tuple[float, float, float] | None:
+def unresolved_wall(
+    walkable: Polygon, cell_size_m: float
+) -> tuple[float, float, float] | None:
     """The thinnest wall a clear-air grid of *cell_size_m* may lose, or None.
 
     Returns its estimated width and a point on it. The obstructions are the
@@ -460,7 +464,9 @@ def unresolved_wall(walkable, cell_size_m: float) -> tuple[float, float, float] 
     return thinnest
 
 
-def wall_check(walkable, cell_size_m: float) -> tuple[dict[str, object], str | None]:
+def wall_check(
+    walkable: Polygon, cell_size_m: float
+) -> tuple[dict[str, object], str | None]:
     """The ``thin_wall_*`` record of a clear-air model and its warning text.
 
     ``thin_wall_m`` is the estimated width of the thinnest wall the grid may

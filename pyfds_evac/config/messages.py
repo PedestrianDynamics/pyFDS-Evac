@@ -127,6 +127,11 @@ def horizon_hold(overrun: str) -> str:
     return f"Warning: {overrun}; holding the last frame from there on."
 
 
+def seed_out_of_range(seed: int) -> str:
+    """D34: a seed numpy's legacy seeding rejects."""
+    return f"--seed must be an integer from 0 to 2**32 - 1, got {seed}"
+
+
 # --- errors ----------------------------------------------------------------
 
 
@@ -135,6 +140,24 @@ def horizon_error(overrun: str) -> str:
     return (
         f"{overrun}. Lower max_simulation_time, extend T_END in the FDS run, "
         "or pass --allow-fds-horizon-hold to hold the last frame."
+    )
+
+
+def fds_start_late(
+    fds_dir: str | None,
+    start_s: float,
+    *,
+    quantity: str | None = None,
+    requested_s: float | None = None,
+) -> str:
+    """D36: the FDS output starts after t = 0, which the run reads as ignition."""
+    where = f" in {fds_dir}" if fds_dir else ""
+    what = f" ({quantity})" if quantity else ""
+    asked = f" Requested at t={requested_s:.1f} s." if requested_s is not None else ""
+    return (
+        f"The FDS output{where} starts at t={start_s:.3f} s{what}, but "
+        "pyFDS-Evac reads evacuation time t as FDS time t: t = 0 is FDS t = 0, "
+        f"the ignition.{asked} Set T_BEGIN = 0 in the FDS deck and rerun FDS."
     )
 
 

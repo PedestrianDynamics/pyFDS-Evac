@@ -432,20 +432,39 @@ costs less than `exit_switch_anchor` (0.9) times the allocated route's
 `rank_cost`, with strict inequality: a rival at exactly 0.9 does not replace
 it. With equal speeds on both routes, the ratio is the ratio of path lengths.
 The test applies once at the opening choice and again at every re-evaluation,
-and it adds no new margin. A journey with `"allocation": "hard"` keeps today's
-behaviour: the route graph holds only the journey's exit, and the agent walks
-there ([scenario JSON](/docs/scenario-json.md#journeys-allocation)).
+and it adds no new margin. Without rerouting (`--no-enable-rerouting`,
+`--smoke-blind`) no cost replaces the allocated exit: the agent leaves it only
+when it is closed or not in the agent's map. With `"allocation": "hard"` the
+agent is ranked on a route graph that holds only its journey's exit, for the
+whole run, and it walks there
+([scenario JSON](/docs/scenario-json.md#journeys-allocation)).
 
-- **Rival.** An exit with an unobstructed direct route from the agent's spawn
+The allocation belongs to the agent, not to its spawn area
+([#1050](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/1050)): when
+weighted journeys send the agents of one spawn area to different exits, each
+agent holds the exit its own journey ends at. A journey that loops, or that
+leaves a branch open, allocates no exit.
+
+With `"allocation": "free"` the journeys only draw the routes
+([#1052](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/1052)). The
+agent takes the best-ranked exit among those the journeys of its spawn area
+reach, with and without rerouting, and no `allocation_preference` row is
+written. No rival edges are added, so an area whose journeys all reach one
+exit offers that exit only. A spawn area that mixes `free` with another
+allocation is refused.
+
+- **Rival.** When the journeys of a spawn area reach several exits, the rivals
+  of an agent's exit are the others among them. When they reach one, a rival is
+  an exit with an unobstructed direct route from the agent's spawn
   node that the journey does not already reach. The route graph used to rank
   these agents is the stage graph plus one edge from the spawn node to each
   such exit, added with the same rule as a deck without transitions: a target
   is dropped when a checkpoint lies within 5 % detour of the direct path, and
   exits never block (`route_graph.py`, `preference_nodes`, `with_rival_edges`).
   An exit behind a journey checkpoint is not a rival.
-- **Which spawn areas.** A spawn area is a preference node when its
-  transitions reach exactly one exit, no journey through it is `hard`, and the
-  deck has at least two exits. If one journey through the area is `hard`, the
+- **Which spawn areas.** Rival edges are added for a spawn area whose
+  transitions reach exactly one exit, when no journey through it is `hard` or `free` and
+  the deck has at least two exits. If one journey through the area is `hard`, the
   whole area is hard.
 - **Where rivals are visible.** Rival edges start at the spawn node. They are
   visible while the agent's route starts there, and gone once the agent has
@@ -453,9 +472,9 @@ there ([scenario JSON](/docs/scenario-json.md#journeys-allocation)).
   spawn area straight to its exit keeps its rivals for the whole walk.
 - **Which agents.** Agents with `familiarity` `full`. The cognitive map is
   built on the stage graph without the rival edges, so agents with partial
-  familiarity or `discovery` do not see a rival and run as before. Decks with
-  more than one exit reachable from the spawn node, decks without journeys,
-  decks with one exit, and exit replay are unchanged.
+  familiarity or `discovery` do not see a rival over a rival edge. An agent
+  whose allocated exit is not in its map takes the best exit it knows. Decks
+  without journeys, decks with one exit, and exit replay are not affected.
 - **Closed allocated exit.** An exit closed by its schedule when the agent
   chooses is not ranked. Under preference the agent takes the best rival.
   Under `hard` it walks to the scripted exit as before.
@@ -592,9 +611,24 @@ Exit throughput throttling has no general test yet
   brought this down to 17 switches and 8 reversals, 5 within 2 s; the
   oscillation is reduced, not removed. Each switch follows the switching
   rule on correct prices.
-- Routes are priced with smoke the agent cannot perceive, including stretches
-  it has never seen
+- **Route choice uses global smoke knowledge, also for discovery agents**
   ([#125](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/125)).
+  The route cost reads the smoke field, with no perception test. For every
+  exit the agent knows, `tau`, travel time and projected FED are measured
+  over the whole remaining route, from the agent's position to the exit
+  (`_measure_route`), including stretches the agent has never seen. With
+  `anticipate` (default `true`, `foresight_horizon_s` = `inf`) each sample
+  is read at the time the agent would reach it, up to the last FDS frame,
+  and `run.py` repeats the choice every 1 s (a `RerouteConfig()` built in
+  Python every 10 s). The ranking is therefore close to the choice of an
+  evacuee who knows the smoke on every route in its map, now and on
+  arrival; it is not an optimum: the arrival clock uses the unimpeded speed,
+  the path is searched on the smoke at decision time, the candidate
+  paths are limited and the switching rule can keep a worse exit. It makes no statement about what an occupant perceives of
+  the smoke. Which exits and routes a discovery agent knows is limited by
+  perception
+  ([Wayfinding](/models/wayfinding.md#deviations-from-the-literature)).
+  `tau` stays in the ranking on this reading.
 - An exit is priced on its searched path (the least-smoky one under the gate),
   and on up to two more only after that one is refused
   ([#185](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/185)).

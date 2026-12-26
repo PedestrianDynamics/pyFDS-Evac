@@ -16,7 +16,8 @@ Layers, cheapest first:
 * smoke at rank level, with stub fields (what the code does; the run on a
   fire deck is not part of this change);
 * runs of a synthetic hall with two exits and two spawn areas, one at ratio
-  0.85 and one at 0.95, in clear air.
+  0.85 and one at 0.95, in clear air. Without rerouting the allocated exit
+  stands at both (#1050).
 """
 
 from __future__ import annotations
@@ -666,11 +667,15 @@ def test_hall_areas_sit_at_the_hand_ratios():
         assert all(abs(c - 0.9) > 0.03 for c in corners), (name, corners)
 
 
+# The exit area_a's agents take: the rival, unless nothing re-prices exits.
+AREA_A_EXIT = {False: "west", True: "east"}
+
+
 @pytest.mark.parametrize("rerouting", [False, True], ids=["off", "on"])
 def test_single_exit_journey_is_a_preference_in_clear_air(rerouting):
     run = _run(single_exit_scenario(), rerouting)
     assert run["evacuated"] == run["total"] == 2 * AGENTS_PER_AREA
-    assert run["exits"]["area_a"] == ["east"] * AGENTS_PER_AREA
+    assert run["exits"]["area_a"] == [AREA_A_EXIT[rerouting]] * AGENTS_PER_AREA
     assert run["exits"]["area_b"] == ["west"] * AGENTS_PER_AREA
 
 
@@ -732,7 +737,7 @@ FLOW = {"use_flow_spawning": True, "flow_start_time": 0, "flow_end_time": 6}
 def test_flow_spawned_agents_hold_the_allocation_as_a_preference(rerouting):
     run = _run(single_exit_scenario(parameters=FLOW), rerouting)
     assert run["evacuated"] == run["total"] == 2 * AGENTS_PER_AREA
-    assert run["exits"]["area_a"] == ["east"] * AGENTS_PER_AREA
+    assert run["exits"]["area_a"] == [AREA_A_EXIT[rerouting]] * AGENTS_PER_AREA
     assert run["exits"]["area_b"] == ["west"] * AGENTS_PER_AREA
 
 
@@ -745,7 +750,10 @@ def test_flow_spawned_agents_keep_a_hard_allocation(rerouting):
 
 @pytest.mark.parametrize("rerouting", [False, True], ids=["off", "on"])
 def test_allocated_exit_closing_mid_run_gives_way_to_the_rival(rerouting):
-    """The agents of area_b, still heading west at 20 s, leave it by exit_closed."""
+    """The agents still heading west at 20 s leave it by exit_closed.
+
+    Those are area_b's, and without rerouting area_a's too.
+    """
     scenario = single_exit_scenario(exit_extra={"west": {"closed_after_s": 20.0}})
     run = _run(scenario, rerouting)
     closed = [
@@ -753,7 +761,8 @@ def test_allocated_exit_closing_mid_run_gives_way_to_the_rival(rerouting):
         for s in run["switches"]
         if s["reason"] == "exit_closed"
     ]
-    assert closed == [("west", "east", "exit_closed")] * AGENTS_PER_AREA
+    areas = 1 if rerouting else 2
+    assert closed == [("west", "east", "exit_closed")] * areas * AGENTS_PER_AREA
     assert run["exits"]["area_b"] == ["east"] * AGENTS_PER_AREA
 
 

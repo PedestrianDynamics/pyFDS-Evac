@@ -212,26 +212,28 @@ header, previews the current form settings instead. See
 The form is built from the `run.py` parser, so every option has a field.
 Choice fields with no parser default show "default": for `heat_clothing` that
 means clothed, ISO 13571 Eq. (9), and a blank `heat_fed_threshold` follows
-`fed_threshold`
-([#311](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/311)). The fields are grouped:
+`fed_threshold`. The fields are grouped:
 
 | Group | Fields |
 |---|---|
-| Core | scenario (pick or upload), seed; a blank seed uses the scenario's `baseSeed`, as `run.py` does, and 42 if the scenario sets none ([Usage](usage.md)) |
-| Smoke | `fds_dir` (with a folder browser), `constant_extinction`, `smoke_update_interval`, `smoke_slice_height` |
+| Core | scenario (pick or upload), seed (0 to 2**32 - 1); a blank seed uses the scenario's `baseSeed`, as `run.py` does, and 42 if the scenario sets none ([Usage](usage.md)) |
+| Smoke | `fds_dir` (with a folder browser), `constant_extinction`, `smoke_update_interval`, `smoke_slice_height`, `allow_fds_horizon_hold`, `require_fds_coverage`, `smoke_blind` |
 | FED & Tenability | `disable_tenability`, `incapacitation_mode`, `susceptibility_sigma`, `enable_fic_speed`, `fed_threshold`, `o2_threshold_percent`, `fed_activity_level`, `enable_heat_fed`, `heat_incapacitation_mode`, `heat_susceptibility_sigma`, `heat_clothing`, `heat_fed_threshold` |
-| Rerouting | `enable_rerouting`, `reroute_interval` |
-| Visibility | `vis_cache`; blank means no cache |
-| Output files | **Output folder**; the SQLite with its run manifest, the five CSVs and the scenario bundle (`<run folder>/bundle`) are written to the run's folder (see [Output folders](#output-folders)) |
-| Other (collapsed) | every remaining option: `clear_air_visibility`, `no_visibility`, `vis_cell_size`, `max_sign_distance`, and the heat options `heat_endpoint`, `heat_fed_method`, `heat_emissivity`, `heat_convective_coefficient`, `heat_skin_temperature`, `heat_radiant_source`, `heat_u_factor`, `heat_regime`, `heat_layer_height`, `heat_view_factor`, `heat_layer_emissivity` |
+| Heat exposure (collapsed) | the options of the heat dose beyond the five above, used only with `enable_heat_fed`: `heat_endpoint` (blank: the law of `heat_clothing`), `heat_fed_method` (`convective`), `heat_emissivity`, `heat_convective_coefficient` (W/m²/K), `heat_skin_temperature` (°C), `heat_radiant_source` (`gas`), `heat_u_factor`, `heat_radiometer_orientation`, `heat_regime` (`smoke`), `heat_layer_height` (m), `heat_view_factor`, `heat_layer_emissivity`. Defaults are the model's; a blank field without one is unset. The run validates the combination and warns about a setting that the chosen method does not use |
+| Rerouting | `enable_rerouting`, `reroute_interval`, `replay_exits` |
+| Visibility (collapsed) | `vis_cache` (blank means no cache), `clear_air_visibility`, `no_visibility`, `vis_cell_size` (m), `max_sign_distance` (m) |
+| Output files | **Output folder**; the SQLite with its run manifest, the five CSVs and the scenario bundle (`<run folder>/bundle`) are written to the run's folder (see [Output folders](#output-folders)). The GUI always requests these files and has no switch for them; a file the run has no data for is not written |
+| Other (collapsed) | every remaining option: `debug`, `results_only` (the **Results only** button) |
 
-Four `run.py` options have no field: `--print-summary`, `--export-only`,
-`--inspect-fds` and `--cleanup`. Options with a fixed set of values are
-dropdowns. The option meanings and defaults are on [Usage](usage.md).
-
-The flags under "Other" are not yet next to the group they belong to
-([#311](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/311),
-[#270](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/270)).
+These `run.py` options have no field and stay at their defaults in every GUI
+run: `print_summary`, `export_only`, `inspect_fds` and `cleanup` (off), the
+exposure summary with `output_fed_summary` (not written), `summary_fed_low`
+(0.3), `summary_fed_high` (1.0), `summary_visibility_c` (3.0) and
+`summary_visibility_limit_m` (10 m), and the two CSVs
+`output_pre_evacuation_times` and `output_knowledge_history` (not written), and `show_config`. The
+GUI refuses a post that carries one of them. Options with a fixed set of
+values are dropdowns. The option meanings and defaults are on
+[Usage](usage.md).
 
 ## Runs
 
@@ -346,9 +348,10 @@ already exists, `-2`, `-3`, … is added to its name.
   without data are listed under **Not shown**. FED is shown live during a
   run.
 - **Trajectory replay**: agents move between the stored trajectory samples,
-  coloured by cumulative gas FED or by assigned exit, with play, pause, a
-  scrub bar, speeds of 1×, 2×, 5×, 10× and 50× or a custom speed, and
-  scroll-to-zoom and drag-to-pan. When the run has an `fds_dir`, the
+  coloured by cumulative gas FED, by cumulative heat FED (a "heat FED"
+  button, present only when the run modelled heat FED) or by assigned
+  exit, with play, pause, a scrub bar, speeds of 1×, 2×, 5×, 10× and 50×
+  or a custom speed, and scroll-to-zoom and drag-to-pan. When the run has an `fds_dir`, the
   horizontal extinction slice the engine samples is drawn under the agents
   in fixed *K* bins, as a smoke layer that can be switched off; see
   [Look at the results](#look-at-the-results). The result does not record
@@ -357,11 +360,13 @@ already exists, `-2`, `-3`, … is added to its name.
   ([#592](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/592)).
   Without a FED model, for example when the FDS output has no CO, CO₂ or O₂
   slices, agents are coloured by exit and the FED/exit
-  switch is not shown. The replay colours by gas FED only, not by heat FED
-  ([#232](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/232)).
+  switch is not shown. Heat FED and gas FED are coloured separately on the
+  same scale; the core defines no combined dose, so none is drawn.
 - **FED panel**: under the replay, when the run has a FED model. It shows
-  the highest gas FED of any agent on one continuous scale that runs to 1, or
-  to the run's FED threshold if that is higher. A marker labelled
+  the highest gas FED (or heat FED, while that colouring is selected) of
+  any agent on one continuous scale that runs to 1, or
+  to the run's FED threshold if that is higher; heat FED uses this same
+  scale and has no marker. A marker labelled
   "threshold" (deterministic mode) or "median threshold" (probabilistic
   mode) sits at the run's `fed_threshold`, read from the run's own settings,
   not the current form. Without a recorded threshold there is no marker.
@@ -414,14 +419,14 @@ After the model's own progress and log lines, the script ends with
 
 ```text
 Simulation finished in 34.87 s (30/30 evacuated).
-Trajectory SQLite: /…/pyfds_evac_blind_spawn_discovery_run1_20260929T182009Z_output/trajectory.sqlite
+Trajectory SQLite: /…/pyfds_evac_blind_spawn_discovery_run1_20260929T182009Z_output/blind_spawn_discovery.sqlite
 ```
 
 The run is complete, so the script exits with status 0. An incomplete run
 exits with status 2, as `run.py` does.
 The folder `pyfds_evac_blind_spawn_discovery_run1_20260929T182009Z_output`, created in the
-folder you ran the script from, holds `trajectory.sqlite` and
-`trajectory.manifest.json`.
+folder you ran the script from, holds the files of the GUI run under the same
+names: the trajectory SQLite with its manifest, the CSV histories and `bundle/`.
 {{< /checkpoint >}}
 
 On another machine, copy the scenario folder and the FDS results as well: the
@@ -442,9 +447,6 @@ and will not exist elsewhere.
   key includes the resolved FDS directory (`_make_meta` in
   `pyfds_evac/core/visibility.py`), so a changed `FDS_DIR` or setting makes
   the script rebuild the map and rewrite that file.
-- **Fewer output files.** The script writes the trajectory SQLite and its
-  manifest, not the GUI's CSV histories or app bundle
-  ([#328](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/328)).
 
 ### Preview and run code
 
@@ -507,9 +509,11 @@ marked.
    script then calls `load_scenario`, `build_run_kwargs`
    (`pyfds_evac/core/run_config.py`) and `run_scenario`. There is no second
    option mapping, so the script cannot drift from the GUI.
-5. **After the run.** A finished or stopped message. The trajectory SQLite is
-   copied to `OUTPUT_DIR/trajectory.sqlite` with its manifest, and
-   `result.cleanup()` removes the temporary copies `run_scenario` wrote.
+5. **After the run.** A finished or stopped message. The script calls
+   `apply_outputs` (`pyfds_evac.core.run_outputs`), as the GUI and the CLI do:
+   the trajectory SQLite with its manifest and side tables, the CSV histories
+   and the app bundle are written into `OUTPUT_DIR` under the names of the GUI
+   run's files, and `result.cleanup()` removes the temporary copies `run_scenario` wrote.
 6. **CLI-only keys.** `cleanup`, `export_only`, `inspect_fds` and
    `print_summary` appear in `OPTIONS`, but `build_run_kwargs` ignores them.
    `'cleanup': False` next to `result.cleanup()` is expected, not a bug.
@@ -588,14 +592,11 @@ scenario sets none ([Usage](usage.md)).
   `blind_spawn_discovery`.
 {{< /details >}}
 
-{{< details title="What the script leaves out, and why" closed="true" >}}
-- **The GUI's CSV histories and app bundle.** The smoke, FED, route,
-  route-cost and exit histories and the bundle are written by `apply_outputs` in
-  `pyfds_evac.core.run_outputs`, which the exported script does not call yet. Their keys
-  (`output_smoke_history`, `output_fed_history`, `output_route_history`,
-  `output_route_cost_history`, `output_exit_history`, `output_sqlite`,
-  `export_app_bundle`) are set
-  to `None`
+{{< details title="What the script does differently, and why" closed="true" >}}
+- **Where the output files go.** The output options (`output_sqlite`,
+  the CSV histories, `export_app_bundle`) keep only their file names in
+  `OPTIONS`; the script writes them into `OUTPUT_DIR`, never into the GUI
+  run's folder, and writes the same output files the GUI run wrote
   ([#328](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/328)).
   Route-cost history collection stays on (`collect_route_cost_history`), as
   in the GUI.

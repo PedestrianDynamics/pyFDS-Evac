@@ -4,6 +4,11 @@ import io
 import pathlib
 import re
 import shutil
+import signal
+import socket
+import subprocess
+import sys
+import time
 import zipfile
 from types import SimpleNamespace
 
@@ -20,6 +25,7 @@ from _round_trip import PROFILE_B as _RT_B
 from _round_trip import ZERO as _RT_ZERO
 from _round_trip import argv, script_literals
 from _round_trip import hidden as _rt_hidden
+from _round_trip import output_name as _rt_output_name
 from _round_trip import shown as _rt_shown
 from starlette.testclient import TestClient
 
@@ -307,6 +313,75 @@ class TestCancelLifecycle:
         assert mgr.status == "cancelled"
         assert mgr.result is None
         assert calls["run"] == 1
+
+    def test_cancel_after_the_run_returns_discards_its_temp_files(
+        self, rm, monkeypatch
+    ):
+        """#319: a cancel landing as run_scenario returned leaked its sqlite."""
+        mgr, _calls, _gate = rm
+        discarded = []
+        result = SimpleNamespace(
+            sqlite_file=None,
+            status="completed",
+            cleanup=lambda: discarded.append(True),
+        )
+
+        def run_then_cancel(scenario, progress_callback=None, **kwargs):
+            mgr.cancel()
+            return result
+
+        monkeypatch.setattr("pyfds_evac.webapp.runner.run_scenario", run_then_cancel)
+        mgr.start(None, dict, "stub")
+        assert mgr.join(5.0)
+        assert mgr.status == "cancelled"
+        assert discarded == [True]
+
+    def test_shutdown_stops_an_active_run_and_discards_its_temp_files(
+        self, rm, monkeypatch
+    ):
+        """#319: a server exit during a run left its sqlite behind."""
+        import threading
+
+        mgr, _calls, _gate = rm
+        discarded = []
+        entered = threading.Event()
+        result = SimpleNamespace(
+            sqlite_file=None,
+            status="completed",
+            cleanup=lambda: discarded.append(True),
+        )
+
+        def run_until_cancelled(scenario, progress_callback=None, **kwargs):
+            entered.set()
+            mgr._cancel.wait(5.0)
+            return result
+
+        monkeypatch.setattr(
+            "pyfds_evac.webapp.runner.run_scenario", run_until_cancelled
+        )
+        mgr.start(None, dict, "stub")
+        assert entered.wait(5.0)
+        mgr.shutdown(5.0)
+        assert discarded == [True]
+        assert mgr.status == "idle"
+        assert mgr.result is None
+
+    def test_shutdown_discards_a_finished_run(self, rm, monkeypatch):
+        mgr, _calls, _gate = rm
+        discarded = []
+        result = SimpleNamespace(
+            sqlite_file=None,
+            status="completed",
+            cleanup=lambda: discarded.append(True),
+        )
+        monkeypatch.setattr(
+            "pyfds_evac.webapp.runner.run_scenario", lambda *a, **k: result
+        )
+        mgr.start(None, dict, "stub")
+        assert mgr.join(5.0)
+        mgr.shutdown(5.0)
+        assert discarded == [True]
+        assert mgr.status == "idle"
 
     def test_reset_is_refused_while_cancelling(self, rm):
         import threading
@@ -1334,6 +1409,86 @@ def test_artifact_preview_lines_are_rewritable(client):
     assert "outputBase()" in r.text  # the script reads the folder box
 
 
+_SERVER_SCRIPT = """
+import sys, uvicorn
+from pyfds_evac.webapp import app as app_mod
+
+marker, port = sys.argv[1], int(sys.argv[2])
+app_mod.manager.shutdown = lambda timeout=None: open(marker, "w").close()
+uvicorn.run(app_mod.app, host="127.0.0.1", port=port, log_level="warning")
+"""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX signals")
+@pytest.mark.parametrize("sig", [signal.SIGTERM, signal.SIGINT])
+def test_server_stop_by_signal_discards_the_run_files(tmp_path, sig):
+    """#319: SIGTERM skips atexit; the lifespan shutdown must still run."""
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    marker = tmp_path / "shutdown"
+    proc = subprocess.Popen(
+        [sys.executable, "-c", _SERVER_SCRIPT, str(marker), str(port)]
+    )
+    try:
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            try:
+                socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
+                break
+            except OSError:
+                time.sleep(0.2)
+        else:
+            pytest.fail("server did not start")
+        proc.send_signal(sig)
+        proc.wait(timeout=30)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+    assert marker.exists()
+
+
+def test_discard_result_logs_a_failed_deletion_and_continues(caplog):
+    from pyfds_evac.webapp.runner import discard_result
+
+    def locked():
+        raise PermissionError("locked")
+
+    with caplog.at_level("WARNING"):
+        discard_result(SimpleNamespace(cleanup=locked))
+    assert "Could not delete a temporary run file" in caplog.text
+
+
+def test_cleanup_removes_the_manifest_when_the_sqlite_stays(tmp_path, monkeypatch):
+    import os
+
+    from pyfds_evac.core.scenario import ScenarioResult
+
+    sqlite = tmp_path / "a.sqlite"
+    manifest = tmp_path / "a.json"
+    sqlite.write_text("x")
+    manifest.write_text("x")
+    real = os.unlink
+
+    def unlink(path):
+        if str(path) == str(sqlite):
+            raise PermissionError("locked")
+        real(path)
+
+    monkeypatch.setattr(os, "unlink", unlink)
+    result = SimpleNamespace(sqlite_file=str(sqlite), manifest_file=str(manifest))
+    with pytest.raises(PermissionError):
+        ScenarioResult.cleanup(result)
+    assert sqlite.exists() and not manifest.exists()
+
+
+def test_output_files_are_labelled_as_fixed_by_the_gui(client):
+    """#319: the form says its outputs are always requested."""
+    r = client.get("/")
+    assert 'id="artifact-note"' in r.text
+    assert "The GUI always requests these files" in r.text
+
+
 def test_run_name_matches_the_client_side_clean():
     from pyfds_evac.webapp.params import default_output_base, run_name
 
@@ -1832,7 +1987,7 @@ class TestEquivalentPython:
         from pathlib import Path
 
         from pyfds_evac.webapp.app import _resolve_form
-        from pyfds_evac.webapp.pyexport import OMITTED_OUTPUT_KEYS
+        from pyfds_evac.webapp.pyexport import OUTPUT_KEYS
 
         form = {
             "scenario": "t_junction",
@@ -1854,8 +2009,8 @@ class TestEquivalentPython:
         rebuilt.update(replay_exits=lit["REPLAY_EXITS"])
         assert set(rebuilt) | {"scenario"} == set(expected)
         for key, value in rebuilt.items():
-            if key in OMITTED_OUTPUT_KEYS:
-                assert value is None, key
+            if key in OUTPUT_KEYS:
+                assert value == _rt_output_name(key, expected[key]), key
             elif key in ("fds_dir", "vis_cache"):
                 assert value == str(Path(expected[key]).resolve()), key
             else:
@@ -2100,7 +2255,7 @@ def test_exported_script_reproduces_the_gui_run(
     expected_exit = 0 if gui_metrics["status"] == "completed" else 2
     assert int(exit_line[len("EXIT") :]) == expected_exit
     (output,) = tmp_path.glob(f"pyfds_evac_{scenario}_run1_*Z_output")
-    assert (output / "trajectory.sqlite").is_file()
+    assert (output / f"{scenario}.sqlite").is_file()
 
 
 class TestRunOutcome:
@@ -2724,6 +2879,50 @@ class TestTerminalStates:
         assert client.post("/form-state", data={**form, "seed": "12"}).text == ""
 
 
+class TestReloadRestoresTheForm:
+    """#347: after a reload the form shows the settled run's settings."""
+
+    FORM = {"scenario": "ISO-table21", "seed": "11"}
+
+    def _settle(self, client):
+        client.post("/run", data=self.FORM, headers=_HX)
+        _stream_until_terminal(client)
+
+    def test_page_restores_the_submitted_form(self, client):
+        self._settle(client)
+        try:
+            page = client.get("/").text
+            assert "restoreRunForm" in page
+            assert '"seed": "11"' in page
+            assert '"scenario": "ISO-table21"' in page
+        finally:
+            _drop_temp_trajectory()
+            client.post("/clear")
+
+    def test_no_restore_without_a_settled_run(self, client):
+        client.post("/clear")
+        assert "restoreRunForm" not in client.get("/").text
+
+    def test_restored_form_is_not_flagged_as_changed(self, client):
+        self._settle(client)
+        try:
+            assert manager.spec.form["seed"] == "11"
+            same = client.post("/form-state", data=manager.spec.form).text
+            assert "Settings changed" not in same
+        finally:
+            _drop_temp_trajectory()
+            client.post("/clear")
+
+    def test_snapshot_form_is_immutable(self, client):
+        self._settle(client)
+        try:
+            with pytest.raises(TypeError):
+                manager.spec.form["seed"] = "12"
+        finally:
+            _drop_temp_trajectory()
+            client.post("/clear")
+
+
 class TestResultSummary:
     """#321: the finished panel states the outcome in words, then numbers."""
 
@@ -2884,6 +3083,26 @@ def test_webapp_sources_compile_without_escape_warnings():
     assert r"!/^([\/~]|[A-Za-z]:\/)/.test(typed)" in _AUTOFILL_JS
 
 
+def test_trajectory_speed_buttons_expose_state_beyond_colour(monkeypatch):
+    """Exactly one speed button is pressed, in markup, text and script (#549)."""
+    from fasthtml.common import to_xml
+
+    from pyfds_evac.webapp import theme, trajviz
+
+    monkeypatch.setattr(trajviz, "_payload", lambda *a, **k: {"hasFed": False})
+    html = to_xml(trajviz.trajectory_component(None, None))
+    buttons = re.findall(r"<button[^>]*\bspeed-btn\b[^>]*>", html)
+    assert len(buttons) == 5
+    pressed = [b for b in buttons if 'aria-pressed="true"' in b]
+    assert len(pressed) == 1 and 'data-speed="1"' in pressed[0]
+    assert all('aria-pressed="false"' in b for b in buttons if b not in pressed)
+    # A check mark in the text, as the mode buttons do, not only the fill.
+    assert '.speed-btn[aria-pressed="true"]::before' in theme._CSS
+    # The script keeps the attribute in step with the class.
+    assert "setAttribute('aria-pressed', String(b === btn))" in trajviz._JS
+    assert "b.setAttribute('aria-pressed', 'false')" in trajviz._JS
+
+
 def test_trajectory_custom_speed_is_a_decimal_text_input():
     """The custom speed shows a point, not the OS region's comma (#493)."""
     from pyfds_evac.webapp import trajviz
@@ -2938,7 +3157,7 @@ def _rt_same_path(a, b):
 def _rt_check_script(lit, expected, seed):
     """The script's PATHS and OPTIONS against the resolved options."""
     from pyfds_evac.config.parameters import default
-    from pyfds_evac.webapp.pyexport import _PATH_KEYS, OMITTED_OUTPUT_KEYS
+    from pyfds_evac.webapp.pyexport import _PATH_KEYS, OUTPUT_KEYS
 
     rebuilt = dict(lit["OPTIONS"])
     rebuilt.update({k: lit[k.upper()] for k in _PATH_KEYS if k != "scenario"})
@@ -2946,8 +3165,8 @@ def _rt_check_script(lit, expected, seed):
     got = rebuilt.pop("seed")
     assert got == seed and (got is None) == (seed is None)  # 0 is not None
     for key, value in rebuilt.items():
-        if key in OMITTED_OUTPUT_KEYS:
-            assert value is None, key
+        if key in OUTPUT_KEYS:
+            assert value == _rt_output_name(key, expected[key]), key
         elif key in _RT_PATHS and value is not None:
             assert _rt_same_path(value, expected[key]), key
         else:
@@ -3503,6 +3722,110 @@ class TestQaFixes595:
         assert 'aria-label="Smoke layer" aria-pressed="true">on</button>' in html
         assert "smoke-legend" in html
 
+    @staticmethod
+    def _component(monkeypatch, **payload):
+        from fasthtml.common import to_xml
+
+        from pyfds_evac.webapp import trajviz
+
+        base = {"hasFed": True, "hasHeat": False, "smoke": None}
+        monkeypatch.setattr(trajviz, "_payload", lambda *a, **k: {**base, **payload})
+        return to_xml(trajviz.trajectory_component(None, None))
+
+    def test_heat_fed_run_offers_a_labelled_heat_colouring(self, monkeypatch):
+        html = self._component(monkeypatch, hasHeat=True)
+        assert 'id="traj-mode-fed"' in html and ">gas FED</button>" in html
+        assert 'id="traj-mode-heat"' in html and ">heat FED</button>" in html
+        assert 'aria-label="Agent colour"' in html
+        assert 'id="traj-mode-fed" type="button" class="cmode active" ' in html
+        assert 'aria-pressed="true">gas FED' in html
+        assert 'aria-pressed="false">heat FED' in html
+        assert "FED dose (dimensionless, cumulative)" in html
+        assert 'id="fed-heat-note"' in html
+
+    def test_run_without_heat_fed_has_no_heat_control(self, monkeypatch):
+        html = self._component(monkeypatch)
+        assert 'id="traj-mode-heat"' not in html and "heat FED</button>" not in html
+        assert ">FED</button>" in html
+        assert "Gas FED dose (dimensionless, cumulative)" in html
+        assert 'aria-pressed="true">FED' in html
+
+    def test_heat_only_run_starts_on_heat_and_has_no_gas_button(self, monkeypatch):
+        html = self._component(monkeypatch, hasFed=False, hasHeat=True)
+        assert 'id="traj-mode-fed"' not in html
+        assert 'aria-pressed="true">heat FED' in html
+        assert "Heat FED dose (dimensionless, cumulative)" in html
+
+    def test_dose_tracks_are_absent_not_zero_without_the_column(self):
+        from pyfds_evac.webapp.trajviz import _dose_tracks
+
+        rows = [{"agent_id": 0, "time_s": 0.0, "fed_cumulative": 0.1}]
+        args = (
+            [0],
+            [0],
+            [[0.0, 0.0, 1.0, 1.0]],
+            [0.0, 1.0],
+            [{0: (0, 0)}, {0: (1, 1)}],
+        )
+        assert _dose_tracks(rows, "heat_fed_cumulative", *args) == []
+        assert _dose_tracks(rows, "fed_cumulative", *args) == [[0.1, 0.1]]
+
+    def test_heat_track_is_built_only_when_the_heat_model_ran(
+        self, tmp_path, monkeypatch
+    ):
+        import pandas as pd
+        import pedpy
+        from shapely.geometry import box
+
+        from pyfds_evac.webapp import trajviz
+
+        sqlite_file = tmp_path / "run.sqlite"
+        sqlite_file.write_bytes(b"")
+        frames = pd.DataFrame(
+            {"id": [0, 0], "frame": [0, 10], "x": [0.0, 1.0], "y": [0.0, 1.0]}
+        )
+        monkeypatch.setattr(
+            pedpy,
+            "load_trajectory_from_jupedsim_sqlite",
+            lambda trajectory_file: SimpleNamespace(data=frames, frame_rate=10.0),
+        )
+        monkeypatch.setattr(
+            pedpy,
+            "load_walkable_area_from_jupedsim_sqlite",
+            lambda trajectory_file: SimpleNamespace(polygon=box(-1, -1, 2, 2)),
+        )
+        rows = [
+            {
+                "agent_id": 0,
+                "time_s": 0.0,
+                "fed_cumulative": 0.1,
+                "heat_fed_cumulative": 0.0,
+            },
+            {
+                "agent_id": 0,
+                "time_s": 1.0,
+                "fed_cumulative": 0.2,
+                "heat_fed_cumulative": 0.5,
+            },
+        ]
+
+        def payload(**metrics):
+            res = SimpleNamespace(
+                sqlite_file=str(sqlite_file),
+                route_cost_history=[],
+                fed_history=rows,
+                metrics=metrics,
+            )
+            return trajviz._payload(res, None)
+
+        on = payload(fed_enabled=True, fed_max=0.2, heat_fed_max=0.5)
+        assert on["hasFed"] and on["hasHeat"]
+        assert on["heat"][0][-1] == 0.5 and on["fed"][0][-1] == 0.2
+        off = payload(fed_enabled=True, fed_max=0.2)
+        assert off["hasFed"] and not off["hasHeat"] and off["heat"] == []
+        heat_only = payload(fed_enabled=False, heat_fed_max=0.5)
+        assert not heat_only["hasFed"] and heat_only["hasHeat"]
+
     def test_incapacitated_help_is_linked(self, monkeypatch):
         from fasthtml.common import to_xml
 
@@ -3653,3 +3976,117 @@ class TestRouteHistoryMessage:
         assert "written" in route
         assert "rerouting" not in route
         assert "switch" not in route.split("written", 1)[1]
+
+
+def test_incapacitation_preview_median_follows_the_core_default(monkeypatch):
+    """#226: the preview's median is the core's fed_threshold, not a literal."""
+    from pyfds_evac.webapp import app as app_mod
+
+    assert "Math.log(0.3)" not in app_mod._TENABILITY_JS
+    real = app_mod.default
+    monkeypatch.setattr(
+        app_mod, "default", lambda d: 2.5 if d == "fed_threshold" else real(d)
+    )
+    js = app_mod._tenability_js()
+    assert "__MEDIAN__" not in js
+    assert "|| 2.5) : 2.5" in js
+    assert "getElementById('fed_threshold')" in js
+    assert app_mod._TENABILITY_JS.count("|| 1.0) : 1.0") == 1
+
+
+def test_incapacitation_preview_axis_grows_with_the_median():
+    """#226: a median above 0.9 must stay inside the plotted FED range."""
+    from pyfds_evac.webapp import app as app_mod
+
+    js = app_mod._TENABILITY_JS
+    assert "var fedMax = Math.max(1.8, 2 * median)" in js
+    assert "/ 1.8" not in js
+
+
+class TestFireOptionSections:
+    """#311: visibility and heat options sit in their own groups, with units."""
+
+    HEAT = (
+        "heat_endpoint",
+        "heat_fed_method",
+        "heat_emissivity",
+        "heat_convective_coefficient",
+        "heat_skin_temperature",
+        "heat_radiant_source",
+        "heat_u_factor",
+        "heat_radiometer_orientation",
+        "heat_regime",
+        "heat_layer_height",
+        "heat_view_factor",
+        "heat_layer_emissivity",
+    )
+    VISIBILITY = (
+        "vis_cache",
+        "clear_air_visibility",
+        "no_visibility",
+        "vis_cell_size",
+        "max_sign_distance",
+    )
+
+    @staticmethod
+    def _sections():
+        from fasthtml.common import to_xml
+
+        from pyfds_evac.webapp.params import build_form
+
+        html = to_xml(build_form("/run"))
+        found = {}
+        for block in html.split("<details")[1:]:
+            title = re.search(r"<span[^>]*>([^<]+)</span>", block).group(1)
+            found[title] = set(re.findall(r'name="(\w+)"', block))
+        return found, html
+
+    def test_options_sit_in_their_groups(self):
+        sections, _ = self._sections()
+        assert set(self.HEAT) <= sections["Heat exposure"]
+        assert set(self.VISIBILITY) <= sections["Visibility"]
+        assert "enable_heat_fed" in sections["FED & Tenability"]
+        assert not set(self.HEAT + self.VISIBILITY) & sections.get("Other", set())
+
+    def test_heat_section_says_when_it_applies(self):
+        _, html = self._sections()
+        block = html.split("<details")[
+            ["Heat exposure" in b for b in html.split("<details")].index(True)
+        ]
+        assert "Used only when 'Enable heat fed' is on" in block
+        assert "Used only when Enable heat FED" not in html.replace(block, "")
+
+    def test_units_and_help_are_shown_without_flag_syntax(self):
+        _, html = self._sections()
+        for dest, unit in (
+            ("max_sign_distance", "(m)"),
+            ("heat_skin_temperature", "(°C)"),
+            ("heat_convective_coefficient", "(W/m²/K)"),
+        ):
+            label = re.search(rf'<label[^>]*for="{dest}"[^>]*>(.*?)</label>', html)
+            assert unit in label.group(1).replace(" ", ""), dest
+        for dest in self.HEAT + self.VISIBILITY:
+            tip = re.search(rf'id="tip-{dest}">([^<]*)<', html)
+            assert tip and "--" not in tip.group(1), dest
+
+    def test_tiers_stay_advanced(self):
+        from pyfds_evac.config.parameters import parameter
+
+        for dest in self.HEAT + self.VISIBILITY[1:]:
+            assert parameter(dest).tier == "advanced", dest
+        assert parameter("vis_cache").tier == "common"
+
+    def test_hidden_and_grouped_options_are_recorded_in_the_docs(self):
+        docs = (pathlib.Path(__file__).parents[1] / "docs" / "web-gui.md").read_text()
+        for dest in sorted(_rt_hidden() - {"help"}):
+            assert f"`{dest}`" in docs, dest
+        for dest in self.HEAT + self.VISIBILITY:
+            assert f"`{dest}`" in docs, dest
+
+    def test_every_rendered_field_is_in_the_docs_table(self):
+        docs = (pathlib.Path(__file__).parents[1] / "docs" / "web-gui.md").read_text()
+        sections, _ = self._sections()
+        for title, names in sections.items():
+            for dest in sorted(names - {"scenario", "seed", "output_base"}):
+                assert f"`{dest}`" in docs, (title, dest)
+        assert "`show_config`" in docs

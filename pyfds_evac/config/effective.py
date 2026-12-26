@@ -15,8 +15,7 @@ Two levels:
 ``pyfds-evac --show-config`` prints Level 2; the run manifest records it
 under ``configuration``.
 
-Provisional public API (0.3.0): names and the dictionary layout may change
-in 0.3.x.
+Stability: see "API stability" in docs/usage.md.
 """
 
 from __future__ import annotations
@@ -54,6 +53,7 @@ from .rules import (
     Inactive,
     Mechanisms,
     check_options,
+    distribution_value_issue,
     dt_issue,
     entrance_value_issue,
     gas_quantities,
@@ -69,6 +69,7 @@ from .rules import (
     routing_issue,
     spawn_issue,
     speed_alias_issue,
+    start_late,
     visibility_value_issue,
 )
 
@@ -568,6 +569,9 @@ def _errors(
 ) -> list[ConfigIssue]:
     """The F, I and B errors the run would stop on at setup, in check order."""
     errors = list(check_options(opts))
+    late = start_late(opts, fds)
+    if late is not None:
+        errors.append(ConfigIssue("D36", "fds_dir", late, "I"))
     overrun = horizon_overrun(opts, max_time, fds)
     if overrun is not None and not option(opts, "allow_fds_horizon_hold"):
         errors.append(
@@ -588,6 +592,9 @@ def _errors(
     if issue is not None:
         errors.append(issue)
     issue = speed_alias_issue(raw)
+    if issue is not None:
+        errors.append(issue)
+    issue = distribution_value_issue(raw)
     if issue is not None:
         errors.append(issue)
     issue = routing_issue(raw)
