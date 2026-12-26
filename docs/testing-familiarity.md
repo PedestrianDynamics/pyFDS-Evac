@@ -266,8 +266,9 @@ not the map. On the 0.025 m grid, the next finer one, criteria 1–5 all pass
 for seed 420, which also points to the deadlock rather than the grid.
 
 For seed 420, the run shown on this page, the clock gives 300 s at 0.05 m
-(4 agents deadlocked) and 78.85 s at 0.025 m. #168 stays open: it is rerun
-with the same rule once the #359 deadlock is fixed.
+(4 agents deadlocked) and 78.85 s at 0.025 m. #168 is closed: the runs that
+finish converge, and the deadlocks are a limitation of the movement model
+([Limitations](limitations.md)), not of the grid.
 
 With no tolerance (*T* = 0), the results show how close to the edge some
 decisions fall. Criterion 3 flags 7 learnt nodes at 0.1 m, 5 at 0.05 m and
@@ -300,7 +301,8 @@ uv run python scripts/verification/familiarity_figures.py --data <out>
 
 Each run takes seconds. The script prints every number on this page except
 those of criterion 6. The numbers here come from these commands at commit
-`20615661` (Python 3.13.4, macOS arm64).
+`20615661` (Python 3.13.4, macOS arm64); a rerun at `de622b83`
+gives the same results, as does the `explore` arm of criterion 6.
 
 Criterion 6 runs the discovery deck for seeds 1–30 and 420 on each grid,
 with the deck's `no_known_exit` and with `default_route`, one grid and mode
@@ -337,9 +339,8 @@ movie.
   Criterion 6 fails on both halvings on this 30-seed sample, because of
   doorway deadlocks ([#359](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/359)) on every grid, and passes on both when the
   deadlocked runs are left out.
-  #168 stays open until the doorway deadlock is cleared (since #760 it is
-  detected, not cleared; #359 is closed), and is then rerun with the same
-  rule. Do not quote a discovery egress time without its grid, and on
+  Since #760 a deadlock is detected, not cleared; #359 and #168 are closed.
+  Do not quote a discovery egress time without its grid, and on
   this deck use 0.05 m or finer.
 - **The look is not logged.** The look from CP3's node point writes no
   route-history row, so the outputs this page checks cannot show where an

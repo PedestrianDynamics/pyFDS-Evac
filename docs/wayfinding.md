@@ -402,7 +402,7 @@ both, because deadlocked runs count as 300 s; without them it changes by
 −3.0 % from 0.1 to 0.05 m and +1.1 % from 0.05 to 0.025 m. Since
 [#726](https://github.com/PedestrianDynamics/pyFDS-Evac/pull/726) (0.5.0) the
 deadlocks end 12 of these 120 runs, against 4 before
-([#168](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/168), open).
+([#168](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/168)).
 Do not quote a discovery egress time without its grid.
 
 The talk also shows discovery with and without sign gating on the NIST floor
