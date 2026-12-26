@@ -98,9 +98,12 @@ stages.
 
 | Key | Default | Values | Effect |
 |---|---|---|---|
-| `journeys_v2[].allocation` | `"preference"` | `"preference"`, `"hard"` | `"preference"`: the agent keeps the exit its journey ends at unless a rival exit costs less than `exit_switch_anchor` (0.9) times the allocated route. Rivals are the exits of the spawn area's other journeys or, when its journeys reach one exit only, the exits with an unobstructed direct route from the spawn area. Without rerouting the exit stands. `"hard"`: the agent walks to the journey's exit, with and without rerouting. Any other value raises `ValueError` naming the journey. |
+| `journeys_v2[].allocation` | `"preference"` | `"preference"`, `"hard"`, `"free"` | `"preference"`: the agent keeps the exit its journey ends at unless a rival exit costs less than `exit_switch_anchor` (0.9) times the allocated route. Rivals are the exits of the spawn area's other journeys or, when its journeys reach one exit only, the exits with an unobstructed direct route from the spawn area. Without rerouting the exit stands. `"hard"`: the agent walks to the journey's exit, with and without rerouting. `"free"`: the journey draws the routes and allocates no exit; the route cost picks the exit among those the spawn area's journeys reach, with and without rerouting. Any other value raises `ValueError` naming the journey. |
 
-One `hard` journey through a spawn area makes the whole area hard. The rule
+One `hard` journey through a spawn area makes the whole area hard. `free` must
+be set on all journeys of a spawn area or on none; a mix raises `ValueError`
+naming the area. With `free`, the journey weights still split the agents over
+the journeys at spawn, but do not decide their exits. The rule
 is on [Models › Routing](/models/routing.md#allocated-exit-preference-or-hard).
 In the old format the key sits on `journeys[]`.
 

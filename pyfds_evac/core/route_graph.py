@@ -603,11 +603,14 @@ def _wire_by_type(
 
 ALLOCATION_PREFERENCE = "preference"
 ALLOCATION_HARD = "hard"
-_ALLOCATIONS = (ALLOCATION_PREFERENCE, ALLOCATION_HARD)
+ALLOCATION_FREE = "free"
+_ALLOCATIONS = (ALLOCATION_PREFERENCE, ALLOCATION_HARD, ALLOCATION_FREE)
 
 
 def journey_allocation(journey: Mapping[str, Any]) -> str:
     """How binding a journey's exit is: ``"preference"`` (default) or ``"hard"``.
+
+    ``"free"`` allocates no exit: the journey only draws the routes.
 
     Raises ValueError naming the journey for any other value.
     """
@@ -641,7 +644,7 @@ def preference_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
     """Spawn areas whose agents hold their journey's exit as a preference.
 
     A spawn area qualifies when its transitions reach exactly one exit, no
-    journey through it is ``"allocation": "hard"``, and the deck has a second
+    journey through it is ``"hard"`` or ``"free"``, and the deck has a second
     exit to prefer. Raises ValueError for an invalid ``allocation`` value on
     any journey, whatever the deck.
     """
@@ -656,7 +659,7 @@ def preference_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
         through = [
             a for j, a in zip(journeys, allocations) if dist_id in j.get("stages", [])
         ]
-        if not through or ALLOCATION_HARD in through:
+        if not through or {ALLOCATION_HARD, ALLOCATION_FREE} & set(through):
             continue
         if len(_reachable_exits(dist_id, transitions, exits)) == 1:
             nodes.add(dist_id)
@@ -675,6 +678,32 @@ def hard_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
         for dist_id in raw.get("distributions") or {}
         if any(dist_id in stages for stages in hard)
     )
+
+
+def free_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
+    """Spawn areas whose journeys are ``"allocation": "free"``.
+
+    Their journeys draw the routes and allocate no exit. Raises ValueError for
+    a spawn area that mixes ``free`` with another allocation.
+    """
+    journeys = [j for j in raw.get("journeys") or [] if isinstance(j, Mapping)]
+    nodes = set()
+    for dist_id in raw.get("distributions") or {}:
+        through = {
+            str(j.get("id")): journey_allocation(j)
+            for j in journeys
+            if dist_id in j.get("stages", [])
+        }
+        if ALLOCATION_FREE not in through.values():
+            continue
+        if set(through.values()) != {ALLOCATION_FREE}:
+            raise ValueError(
+                f"Spawn area {dist_id!r} mixes 'allocation': 'free' with another "
+                f"allocation: {through}. Set 'free' on all of its journeys or on "
+                "none."
+            )
+        nodes.add(dist_id)
+    return frozenset(nodes)
 
 
 def allocated_exit(

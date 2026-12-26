@@ -154,6 +154,7 @@ from .route_graph import (
     count_route_switches,
     end_look,
     evaluate_and_reroute,
+    free_nodes,
     hard_nodes,
     look_radius,
     looking,
@@ -2343,6 +2344,7 @@ def run_scenario(
         # Agents of a hard spawn area are ranked on a graph per allocated exit
         # that leads to that exit only.
         hard_sources = hard_nodes(scenario.raw)
+        free_sources = free_nodes(scenario.raw)
         hard_graphs: dict[str, StageGraph] = {}
         distribution_stage_configs: dict[str, dict[str, Any]] = {}
         reroute_debug_printed = False
@@ -2477,6 +2479,8 @@ def run_scenario(
             # A replayed or smoke-blind choice is made as in clear air.
             clear_air = smoke_blind or required_exit is not None
             spawn_time = simulation.elapsed_time()
+            if wait_info.get("current_origin") in free_sources:
+                wait_info["allocated_exit"] = None
             if required_exit is None and wait_info.get("current_origin") in (
                 hard_sources
             ):

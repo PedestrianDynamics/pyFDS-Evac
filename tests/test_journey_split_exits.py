@@ -25,6 +25,7 @@ from pyfds_evac.core.route_graph import (
     RouteCostConfig,
     StageGraph,
     allocated_exit,
+    free_nodes,
     hard_nodes,
     rank_routes,
     with_only_exit,
@@ -240,3 +241,53 @@ def test_one_hard_journey_makes_its_spawn_area_hard():
         ],
     }
     assert hard_nodes(raw) == {"D0"}
+
+
+# ── "allocation": "free": the drawn routes without an allocated exit (#1052) ──
+
+
+@pytest.mark.parametrize("flow", [False, True], ids=["initial", "flow"])
+@pytest.mark.parametrize("mode", MODES)
+def test_free_journeys_leave_the_exit_to_the_route_cost(
+    mode, flow, tmp_path, monkeypatch
+):
+    """The east door is nearer from both areas, whatever the weights say."""
+    history, routes = _run(mode, _deck("free", flow), tmp_path, monkeypatch)
+    assert _exits(history) == {"east": 2 * (WEST + EAST)}
+    assert routes == []
+
+
+@pytest.mark.parametrize("mode", ["run_off", "run_on"])
+def test_free_offers_no_exit_that_is_not_drawn(mode, tmp_path, monkeypatch):
+    """Both journeys end at the west door; the nearer east one is no rival."""
+    raw = _deck("free")
+    for journey in raw["journeys_v2"]:
+        journey["sequence"] = ["west"]
+    history, routes = _run(mode, raw, tmp_path, monkeypatch)
+    assert _exits(history) == {"west": 2 * (WEST + EAST)}
+    assert routes == []
+
+
+@pytest.mark.parametrize("other", ["hard", "preference", None])
+def test_a_spawn_area_mixing_free_with_another_allocation_is_refused(
+    other, tmp_path, monkeypatch
+):
+    raw = _deck("free")
+    raw["journeys_v2"][1].pop("allocation")
+    if other is not None:
+        raw["journeys_v2"][1]["allocation"] = other
+    with pytest.raises(ValueError, match="area_a.*to_west.*to_east"):
+        _run("run_off", raw, tmp_path, monkeypatch)
+
+
+def test_free_is_read_from_the_old_journeys_format():
+    raw = {
+        "distributions": {"D0": {}, "D1": {}},
+        "journeys": [
+            {"id": "j", "stages": ["D0", "A"], "allocation": "free"},
+            {"id": "k", "stages": ["D0", "B"], "allocation": "free"},
+            {"id": "m", "stages": ["D1", "B"], "allocation": "hard"},
+        ],
+    }
+    assert free_nodes(raw) == {"D0"}
+    assert hard_nodes(raw) == {"D1"}

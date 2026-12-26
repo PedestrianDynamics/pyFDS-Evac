@@ -13,10 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shares of such decks change. Without rerouting (`--no-enable-rerouting`,
   `--smoke-blind`, `run_scenario()` without a `reroute_config`) every journey
   agent now keeps its journey's exit unless it is closed or unknown to the
-  agent; before, a cheaper exit replaced it at spawn. The Schröder 2015 route
-  deck in clear air without rerouting goes from 102-114 of 200 agents at
-  Exit E (seeds 1-3) to the 100 its weights ask for; with rerouting it stays
-  within 4 agents of the old shares.
+  agent; before, a cheaper exit replaced it at spawn. A deck whose weights
+  are placeholders sets `"allocation": "free"` on its journeys (#1052).
+
+### Added
+
+- `"allocation": "free"` on a journey: it draws the routes and allocates no
+  exit, so the route cost picks the exit among those the spawn area's journeys
+  reach, with and without rerouting (#1052). It must be set on all journeys of
+  a spawn area or on none. The Schröder 2015 route decks and the T-junction
+  `config_initial_pre*` decks set it and keep their published results.
 
 ### Fixed
 
