@@ -1,7 +1,7 @@
 """Compare FDS+Evac and pyFDS-Evac on the C/VM2 ballroom (#808).
 
 Reads the ten FDS+Evac repeats (mcNN/*_evmc.csv) and the pyFDS-Evac runs
-(pyfds/reroute_{off,on}/seedNN) under DATA, and the fire field for ASET.
+(pyfds/reroute_{off,on,split}/seedNN) under DATA, and the fire field for ASET.
 Writes summary.md, summary.json and egress_curves.png to DATA/analysis/.
 
     python analyse.py [--data DIR]
@@ -20,16 +20,41 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 CHID = "cvm2_ballroom"
 EXITS = ("bw_s", "bw_n", "be_s", "be_n")
+VARIANTS = ("off", "on", "split")
 ROOM = (20.2, 40.0, 20.2, 69.8)  # inside the ballroom walls
 T_END = 1200.0
 HAND_RSET = 276.0  # C/VM2 p. 205
-COLOURS = {"FDS+Evac": "#0072B2", "off": "#E69F00", "on": "#009E73"}
+COLOURS = {"FDS+Evac": "#0072B2", "off": "#E69F00", "on": "#009E73", "split": "#CC79A7"}
 LABELS = {
     "FDS+Evac": "FDS+Evac 6.7.7",
     "off": "pyFDS-Evac, rerouting off",
     "on": "pyFDS-Evac, rerouting on",
+    "split": "pyFDS-Evac, forced split",
 }
 DEFAULT_DATA = Path.home() / "sciebo/fds-evac-data/cvm2-ballroom"
+
+
+def door_flow(times):
+    """Persons per second between the 10th and the 90th percentile exit."""
+    t = np.sort(times)
+    a, b = int(0.1 * t.size), int(0.9 * t.size) - 1
+    return (b - a) / (t[b] - t[a])
+
+
+def fdsevac_flows(path):
+    """Door flows from the cumulative counters: each step up is a time."""
+    a = np.loadtxt(path, delimiter=",", skiprows=3)
+    counts = a[:, 3:7].astype(int)
+    steps = np.diff(counts, axis=0, prepend=0)
+    return [door_flow(np.repeat(a[:, 0], steps[:, j])) for j in range(len(EXITS))]
+
+
+def pyfds_flows(folder):
+    runs = pd.read_csv(folder / "fed.csv").merge(
+        pd.read_csv(folder / "exits.csv"), on="agent_id"
+    )
+    times = runs.dropna(subset="exit_time_s").groupby("exit_id").exit_time_s
+    return times.apply(door_flow).reindex(EXITS).tolist()
 
 
 def fdsevac_run(path):
@@ -50,8 +75,10 @@ def pyfds_run(folder):
 
 
 def load_fdsevac(data):
-    runs = [fdsevac_run(p) for p in sorted(data.glob(f"mc*/{CHID}_evmc.csv"))]
+    paths = sorted(data.glob(f"mc*/{CHID}_evmc.csv"))
+    runs = [fdsevac_run(p) for p in paths]
     return {
+        "flows": np.array([fdsevac_flows(p) for p in paths]),
         "last": np.array([r[0] for r in runs]),
         "exits": np.array([r[1] for r in runs]),
         "curves": [(r[2], r[3]) for r in runs],
@@ -61,8 +88,10 @@ def load_fdsevac(data):
 
 def load_pyfds(data, variant):
     folders = sorted((data / "pyfds" / f"reroute_{variant}").glob("seed*"))
-    runs = [pyfds_run(f) for f in folders if (f / "fed.csv").exists()]
+    folders = [f for f in folders if (f / "fed.csv").exists()]
+    runs = [pyfds_run(f) for f in folders]
     return {
+        "flows": np.array([pyfds_flows(f) for f in folders]),
         "last": np.array([r[0] for r in runs]),
         "exits": np.array([r[1] for r in runs]),
         "curves": [(r[2], np.arange(1, len(r[2]) + 1)) for r in runs],
@@ -120,9 +149,14 @@ def table(results, first, fed_max_fdsevac):
             + " | ".join(f"{v:.1f}" for v in exit_shares(r["exits"]))
             + " |"
         )
+    lines += ["", "| Model | " + " | ".join(f"{e} (1/s)" for e in EXITS) + " |"]
+    lines.append("|---|" + "---|" * len(EXITS))
+    for key, r in results.items():
+        flows = " | ".join(f"{v:.2f}" for v in r["flows"].mean(axis=0))
+        lines.append(f"| {LABELS[key]} | {flows} |")
     lines += ["", f"C/VM2 hand RSET {HAND_RSET:.0f} s.", "", "Gas FED, agents:"]
     lines.append(f"- FDS+Evac: maximum over agents and repeats {fed_max_fdsevac:.3g}.")
-    for key in ("off", "on"):
+    for key in VARIANTS:
         lines.append(
             f"- {LABELS[key]}: maximum over agents and runs "
             f"{results[key]['fed_max']:.3g}."
@@ -156,7 +190,7 @@ def figure(results, path):
     ax.axvline(HAND_RSET, color="0.4", ls=":", label="C/VM2 hand RSET 276 s")
     ax.set(xlim=(0, 350), ylim=(0, 1020), xlabel="time (s)", ylabel="agents out")
     ax.grid(alpha=0.3)
-    ax.legend(loc="lower right", frameon=False)
+    ax.legend(loc="upper left", frameon=False, fontsize=8)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
 
@@ -168,7 +202,7 @@ def main():
     out = a.data / "analysis"
     out.mkdir(exist_ok=True)
     results = {"FDS+Evac": load_fdsevac(a.data)}
-    for variant in ("off", "on"):
+    for variant in VARIANTS:
         results[variant] = load_pyfds(a.data, variant)
     first = room_crossings(a.data)
     text = table(results, first, results["FDS+Evac"]["fed_max"])
