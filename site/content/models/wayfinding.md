@@ -764,9 +764,8 @@ is the waypoint method of Börger, Belt and Arnold (2024), Eqs. (2) and
 - **Discovery results depend on the clear-air grid**
   ([#168](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/168)). On
   the familiarity deck the 30-seed criterion fails on both halvings because
-  of #359 deadlocks, and passes on both without the deadlocked runs; #168
-  stays open until the doorway deadlock is cleared (since #760 it is
-  detected, not cleared; #359 is closed). Use a cell at most half the thinnest wall. Do
+  of #359 deadlocks, and passes on both without the deadlocked runs.
+  Since #760 a deadlock is detected, not cleared. Use a cell at most half the thinnest wall. Do
   not report a discovery egress time without its grid;
   [Wayfinding in practice](/docs/wayfinding.md) gives the measured spread.
 - **Familiarity is knowledge, not preference.** A known exit competes on cost
@@ -870,7 +869,7 @@ criteria 1–5 pass, except criterion 4 on the 0.05 m reference grid, where 4
 agents deadlock in a doorway ([#359](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/359)).
 Its grid-convergence criterion fails on both halvings on this 30-seed sample
 because of #359 deadlocks, and passes on both without the deadlocked runs
-([#168](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/168), open).
+([#168](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/168)).
 The familiarity decks are SFM decks (`SocialForceModel`;
 [Movement models](/models/movement.md#deadlock-behaviour)).
 
