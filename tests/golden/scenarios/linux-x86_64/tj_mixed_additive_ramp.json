@@ -403,7 +403,7 @@
    15.0,
    23,
    "jps-distributions_0",
-   "exit_A_left",
+   "exit_B_right",
    "exit_A_left:ok > exit_B_right:ok"
   ],
   [
@@ -452,7 +452,7 @@
    18.0,
    23,
    "jps-checkpoints_0",
-   "exit_A_left",
+   "exit_B_right",
    "exit_B_right:ok > exit_A_left:ok"
   ],
   [
@@ -520,13 +520,6 @@
   ],
   [
    21.0,
-   23,
-   "jps-checkpoints_0",
-   "exit_A_left",
-   "exit_A_left:ok > exit_B_right:ok"
-  ],
-  [
-   21.0,
    28,
    "jps-checkpoints_0",
    "exit_B_right",
@@ -548,13 +541,6 @@
   ],
   [
    22.0,
-   22,
-   "jps-checkpoints_0",
-   "exit_B_right",
-   "exit_B_right:ok > exit_A_left:ok"
-  ],
-  [
-   22.0,
    24,
    "jps-checkpoints_0",
    "exit_B_right",
@@ -568,6 +554,20 @@
    "exit_B_right:ok > exit_A_left:ok"
   ],
   [
+   22.0,
+   26,
+   "jps-checkpoints_0",
+   "",
+   "exit_B_right:ok > exit_A_left:ok"
+  ],
+  [
+   23.0,
+   22,
+   "jps-checkpoints_0",
+   "exit_B_right",
+   "exit_B_right:ok > exit_A_left:ok"
+  ],
+  [
    23.0,
    25,
    "jps-checkpoints_0",
@@ -578,18 +578,11 @@
    23.0,
    26,
    "jps-checkpoints_0",
-   "",
-   "exit_B_right:ok > exit_A_left:ok"
-  ],
-  [
-   24.0,
-   26,
-   "jps-checkpoints_0",
    "exit_B_right",
    "exit_B_right:ok > exit_A_left:ok"
   ],
   [
-   25.0,
+   24.0,
    31,
    "jps-checkpoints_0",
    "exit_B_right",
@@ -610,7 +603,7 @@
    "exit_B_right:ok > exit_A_left:ok"
   ],
   [
-   27.0,
+   28.0,
    30,
    "jps-checkpoints_0",
    "exit_B_right",
@@ -619,10 +612,73 @@
  ],
  "summary": {
   "agents_evacuated": 30,
-  "evacuation_time": 41.29,
+  "evacuation_time": 39.89,
   "total_agents": 30
  },
  "switches": [
+  {
+   "agent_id": 3,
+   "new_cost": 36.883,
+   "new_exit": "exit_A_left",
+   "old_cost": 55.724,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 1.34
+  },
+  {
+   "agent_id": 4,
+   "new_cost": 40.444,
+   "new_exit": "exit_A_left",
+   "old_cost": null,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 2.0
+  },
+  {
+   "agent_id": 5,
+   "new_cost": 43.379,
+   "new_exit": "exit_A_left",
+   "old_cost": 70.06,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 2.67
+  },
+  {
+   "agent_id": 6,
+   "new_cost": 28.046,
+   "new_exit": "exit_A_left",
+   "old_cost": 39.422,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 3.34
+  },
+  {
+   "agent_id": 10,
+   "new_cost": 54.399,
+   "new_exit": "exit_A_left",
+   "old_cost": 89.627,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 5.34
+  },
+  {
+   "agent_id": 11,
+   "new_cost": 60.265,
+   "new_exit": "exit_A_left",
+   "old_cost": 97.406,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 6.0
+  },
+  {
+   "agent_id": 12,
+   "new_cost": 59.721,
+   "new_exit": "exit_A_left",
+   "old_cost": 96.951,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 6.67
+  },
   {
    "agent_id": 6,
    "new_cost": 19.494,
@@ -642,6 +698,24 @@
    "time_s": 7.0
   },
   {
+   "agent_id": 13,
+   "new_cost": 56.624,
+   "new_exit": "exit_A_left",
+   "old_cost": 93.252,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 7.34
+  },
+  {
+   "agent_id": 14,
+   "new_cost": 99.524,
+   "new_exit": "exit_A_left",
+   "old_cost": 134.62,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 8.0
+  },
+  {
    "agent_id": 15,
    "new_cost": 0.0,
    "new_exit": "exit_B_right",
@@ -649,6 +723,33 @@
    "old_exit": "",
    "reason": "default_route",
    "time_s": 8.67
+  },
+  {
+   "agent_id": 16,
+   "new_cost": 73.669,
+   "new_exit": "exit_A_left",
+   "old_cost": 113.149,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 9.34
+  },
+  {
+   "agent_id": 17,
+   "new_cost": 82.306,
+   "new_exit": "exit_A_left",
+   "old_cost": null,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 10.0
+  },
+  {
+   "agent_id": 18,
+   "new_cost": 132.244,
+   "new_exit": "exit_A_left",
+   "old_cost": 151.901,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 10.67
   },
   {
    "agent_id": 8,
@@ -669,6 +770,15 @@
    "time_s": 12.0
   },
   {
+   "agent_id": 21,
+   "new_cost": 116.604,
+   "new_exit": "exit_A_left",
+   "old_cost": null,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 12.67
+  },
+  {
    "agent_id": 15,
    "new_cost": 51.808,
    "new_exit": "exit_A_left",
@@ -676,6 +786,15 @@
    "old_exit": "exit_B_right",
    "reason": "smoke_reroute",
    "time_s": 13.0
+  },
+  {
+   "agent_id": 22,
+   "new_cost": 188.025,
+   "new_exit": "exit_A_left",
+   "old_cost": null,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 13.34
   },
   {
    "agent_id": 25,
@@ -724,16 +843,16 @@
   },
   {
    "agent_id": 19,
-   "new_cost": 141.31,
+   "new_cost": 141.439,
    "new_exit": "exit_A_left",
-   "old_cost": 165.798,
+   "old_cost": 165.648,
    "old_exit": "exit_B_right",
    "reason": "smoke_reroute",
    "time_s": 19.0
   },
   {
    "agent_id": 27,
-   "new_cost": 149.284,
+   "new_cost": 155.138,
    "new_exit": "exit_B_right",
    "old_cost": null,
    "old_exit": "",
@@ -742,16 +861,16 @@
   },
   {
    "agent_id": 22,
-   "new_cost": 176.53,
+   "new_cost": 181.179,
    "new_exit": "exit_B_right",
-   "old_cost": 198.072,
+   "old_cost": 205.133,
    "old_exit": "exit_A_left",
-   "reason": "learned_exit",
-   "time_s": 21.0
+   "reason": "shorter_path",
+   "time_s": 22.0
   },
   {
    "agent_id": 25,
-   "new_cost": 167.551,
+   "new_cost": 167.738,
    "new_exit": "exit_B_right",
    "old_cost": null,
    "old_exit": "",
@@ -760,16 +879,16 @@
   },
   {
    "agent_id": 26,
-   "new_cost": 195.605,
+   "new_cost": 174.966,
    "new_exit": "exit_B_right",
-   "old_cost": 254.778,
+   "old_cost": 239.271,
    "old_exit": "exit_A_left",
    "reason": "learned_exit",
-   "time_s": 23.0
+   "time_s": 22.0
   },
   {
    "agent_id": 29,
-   "new_cost": 216.139,
+   "new_cost": 214.863,
    "new_exit": "exit_B_right",
    "old_cost": null,
    "old_exit": "",

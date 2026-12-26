@@ -154,6 +154,7 @@ from .route_graph import (
     count_route_switches,
     end_look,
     evaluate_and_reroute,
+    hard_nodes,
     look_radius,
     looking,
     preference_nodes,
@@ -163,6 +164,7 @@ from .route_graph import (
     stage_closed,
     terminal_exit,
     warn_unknown_routing_keys,
+    with_only_exit,
     with_rival_edges,
 )
 from .smoke_speed import ConstantExtinctionField, sample_accepts_free_speed
@@ -1516,6 +1518,7 @@ def _assign_initial_exit(
     rival_graph: "StageGraph | None" = None,
     anchor_config: RerouteConfig | None = None,
     route_history: list | None = None,
+    keep_allocated: bool = False,
 ) -> str | None:
     """Point a freshly spawned agent at the best exit *it knows about*.
 
@@ -1540,13 +1543,16 @@ def _assign_initial_exit(
     that exit, or the shortest graph path to it when the exit is outside the
     agent's map. Raises ExitReplayError when the exit cannot be reached.
 
-    With *rival_graph* the agent's allocated exit is a preference: routes are
-    ranked on that graph, which offers the other exits too, with the allocated
-    exit as the current one. The agent keeps it unless the exit-switch anchor
-    of *anchor_config* (the cost model's by default) lets a rival replace it.
-    The cognitive map is still made from *graph*. A replayed exit is followed
-    as it is. When a rival replaces the allocated exit, an
-    ``allocation_preference`` row is appended to *route_history*.
+    The exit the agent's journey ends at (``allocated_exit``) is a preference:
+    routes are ranked with it as the current exit. The agent keeps it unless
+    the exit-switch anchor of *anchor_config* (the cost model's by default)
+    lets a rival replace it. With *keep_allocated* no cost replaces it, only
+    its absence from the ranking (closed or not in the agent's map). When a
+    rival replaces it, an ``allocation_preference`` row is appended to
+    *route_history*. A replayed exit is followed as it is.
+
+    With *rival_graph* routes are ranked on that graph instead of *graph*;
+    the cognitive map is still made from *graph*.
 
     Returns the exit the agent is now heading for, or None when it knows no
     reachable exit, in which case the geometric assignment is left in place.
@@ -1573,7 +1579,9 @@ def _assign_initial_exit(
         cognitive_maps[agent_id] = cmap
 
     rank_graph = graph if rival_graph is None else rival_graph
-    allocated = None if rival_graph is None else terminal_exit(wait_info, graph.nodes)
+    allocated = wait_info.get("allocated_exit")
+    if allocated is None and rival_graph is not None:
+        allocated = terminal_exit(wait_info, graph.nodes)
     ranked = rank_routes(
         rank_graph,
         spawn_node,
@@ -1602,7 +1610,7 @@ def _assign_initial_exit(
     best = candidates[0]
     if allocated is not None:
         config = anchor_config or RerouteConfig(cost_config=cost_config)
-        best = _hold_allocation(best, ranked, allocated, config)
+        best = _hold_allocation(best, ranked, allocated, config, keep_allocated)
     if not _apply_initial_path(wait_info, list(best.path)):
         return None
     if (
@@ -1615,18 +1623,23 @@ def _assign_initial_exit(
     return best.exit_id
 
 
-def _hold_allocation(best, ranked: list, allocated: str, config: RerouteConfig):
+def _hold_allocation(
+    best, ranked: list, allocated: str, config: RerouteConfig, keep: bool = False
+):
     """The route an agent allocated to *allocated* takes, given the *best* ranked.
 
     Rank 1 alone cannot say: in clear air every optical depth is zero, so a
     rival a hair cheaper would rank first. The allocated route stays unless
     the exit-switch anchor lets *best* replace it; it is also dropped when it
-    is not ranked at all (its exit is closed or out of the agent's map).
+    is not ranked at all (its exit is closed or out of the agent's map). With
+    *keep* only the latter applies.
     """
     if best.exit_id == allocated:
         return best
     held = next((rc for rc in ranked if rc.exit_id == allocated), None)
-    if held is None or _anchor_allows(best, held, config):
+    if held is None:
+        return best
+    if not keep and _anchor_allows(best, held, config):
         return best
     return held
 
@@ -2327,6 +2340,10 @@ def run_scenario(
         # it; the cognitive map and every other use stay on the stage graph.
         rival_graph: StageGraph | None = None
         rival_sources = preference_nodes(scenario.raw)
+        # Agents of a hard spawn area are ranked on a graph per allocated exit
+        # that leads to that exit only.
+        hard_sources = hard_nodes(scenario.raw)
+        hard_graphs: dict[str, StageGraph] = {}
         distribution_stage_configs: dict[str, dict[str, Any]] = {}
         reroute_debug_printed = False
         reroute_debug_samples = 0
@@ -2425,8 +2442,14 @@ def run_scenario(
             """The graph to rank on for this agent, or None for the stage graph.
 
             Rivals are visible from the spawn area of a preference node, which
-            is the ranking source until the agent's origin moves on.
+            is the ranking source until the agent's origin moves on. An agent
+            with a hard allocation sees its own exit only, for the whole run.
             """
+            hard_exit = wait_info.get("hard_exit")
+            if hard_exit is not None and stage_graph is not None:
+                if hard_exit not in hard_graphs:
+                    hard_graphs[hard_exit] = with_only_exit(stage_graph, hard_exit)
+                return hard_graphs[hard_exit]
             if rival_graph is None:
                 return None
             source = wait_info.get("current_origin") or wait_info.get(
@@ -2454,6 +2477,10 @@ def run_scenario(
             # A replayed or smoke-blind choice is made as in clear air.
             clear_air = smoke_blind or required_exit is not None
             spawn_time = simulation.elapsed_time()
+            if required_exit is None and wait_info.get("current_origin") in (
+                hard_sources
+            ):
+                wait_info["hard_exit"] = wait_info.get("allocated_exit")
             rival = _ranking_graph(wait_info)
             chosen = _assign_initial_exit(
                 agent_id,
@@ -2477,6 +2504,7 @@ def run_scenario(
                 rival_graph=rival,
                 anchor_config=reroute_config,
                 route_history=route_history,
+                keep_allocated=reroute_config is None,
             )
             if required_exit is not None:
                 # A replayed exit is followed whether or not it is known.

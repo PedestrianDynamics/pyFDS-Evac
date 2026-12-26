@@ -1698,9 +1698,13 @@ def build_agent_path_state(
         float(agent_radius),
     )
 
+    from .route_graph import allocated_exit
+
+    exits = {k for k, cfg in stage_configs.items() if cfg["stage_type"] == "exit"}
     return {
         "mode": "path",
         "path_choices": path_choices,
+        "allocated_exit": allocated_exit(start_origin, path_choices, exits),
         "stage_configs": stage_configs,
         "current_origin": start_origin,
         "current_target_stage": current_target_stage,

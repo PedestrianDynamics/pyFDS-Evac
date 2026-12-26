@@ -80,9 +80,11 @@ skipped. A start area with no usable weight, and a start area without
 exit by walking distance.
 
 The weights set each agent's starting journey and the split of the counts at
-spawn. With rerouting on, the default of `run.py`, the route-cost model picks
-each agent's exit, and the shares need not carry over to the exits taken;
-only `--no-enable-rerouting` keeps the drawn exits. See
+spawn. With rerouting on, the default of `run.py`, an agent leaves its
+journey's exit for a clearly cheaper one, so the shares need not carry over to
+the exits taken. `"allocation": "hard"` keeps them, and so does
+`--no-enable-rerouting`, unless an exit is closed or unknown to the agent. See
+[`allocation`](#journeys-allocation),
 [Journey splits](#journey-splits-waypoint_routing) and
 [Models › Routing](/models/routing.md).
 
@@ -96,7 +98,7 @@ stages.
 
 | Key | Default | Values | Effect |
 |---|---|---|---|
-| `journeys_v2[].allocation` | `"preference"` | `"preference"`, `"hard"` | `"preference"`: when the journey's spawn area reaches one exit and the deck has at least two, the agent keeps that exit unless another exit with an unobstructed direct route from the spawn area costs less than `exit_switch_anchor` (0.9) times the allocated route. `"hard"`: the agent walks to the journey's exit, as before. Any other value raises `ValueError` naming the journey. |
+| `journeys_v2[].allocation` | `"preference"` | `"preference"`, `"hard"` | `"preference"`: the agent keeps the exit its journey ends at unless a rival exit costs less than `exit_switch_anchor` (0.9) times the allocated route. Rivals are the exits of the spawn area's other journeys or, when its journeys reach one exit only, the exits with an unobstructed direct route from the spawn area. Without rerouting the exit stands. `"hard"`: the agent walks to the journey's exit, with and without rerouting. Any other value raises `ValueError` naming the journey. |
 
 One `hard` journey through a spawn area makes the whole area hard. The rule
 is on [Models › Routing](/models/routing.md#allocated-exit-preference-or-hard).
@@ -482,8 +484,8 @@ Without it, or with a target missing, the set-up stops with `Explicit
 routing required for <checkpoint> in <journey>` or `Explicit routing for
 <checkpoint> in <journey> is incomplete` (`_create_journeys_with_percentages`
 in `simulation_init.py`). The shares set the authored journey only. With
-rerouting on, the default of `run.py`, the route-cost model picks each
-agent's exit: in `assets/t_junction` with 40 agents, shares of 99/1 and 1/99
+rerouting on, the default of `run.py`, an agent leaves its share's exit for a
+clearly cheaper one: in `assets/t_junction` with 40 agents, shares of 99/1 and 1/99
 both sent all 40 to the nearer east exit, while with `--no-enable-rerouting`
 99/1 sent all 40 west. JuPedSim Web does not write this key. In `journeys_v2` a split is two journeys with weights.
 

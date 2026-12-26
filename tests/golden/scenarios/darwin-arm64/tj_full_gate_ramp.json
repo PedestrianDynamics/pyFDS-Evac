@@ -291,8 +291,8 @@
    13.0,
    19,
    "jps-distributions_0",
-   "exit_A_left",
-   "exit_A_left:fallback/tau > exit_B_right:tau"
+   "exit_B_right",
+   "exit_B_right:fallback/tau > exit_A_left:tau"
   ],
   [
    13.0,
@@ -340,8 +340,8 @@
    15.0,
    23,
    "jps-distributions_0",
-   "exit_A_left",
-   "exit_A_left:fallback/tau > exit_B_right:tau"
+   "exit_B_right",
+   "exit_B_right:fallback/tau > exit_A_left:tau"
   ],
   [
    16.0,
@@ -389,8 +389,8 @@
    18.0,
    23,
    "jps-checkpoints_0",
-   "exit_A_left",
-   "exit_A_left:fallback/tau > exit_B_right:tau"
+   "exit_B_right",
+   "exit_B_right:fallback/tau > exit_A_left:tau"
   ],
   [
    18.0,
@@ -415,6 +415,13 @@
   ],
   [
    19.0,
+   27,
+   "jps-checkpoints_0",
+   "exit_B_right",
+   "exit_B_right:fallback/tau > exit_A_left:tau"
+  ],
+  [
+   19.0,
    28,
    "jps-distributions_0",
    "exit_B_right",
@@ -430,13 +437,6 @@
   [
    20.0,
    19,
-   "jps-checkpoints_0",
-   "exit_A_left",
-   "exit_A_left:fallback/tau > exit_B_right:tau"
-  ],
-  [
-   20.0,
-   27,
    "jps-checkpoints_0",
    "exit_B_right",
    "exit_B_right:fallback/tau > exit_A_left:tau"
@@ -457,6 +457,13 @@
   ],
   [
    21.0,
+   24,
+   "jps-checkpoints_0",
+   "exit_B_right",
+   "exit_B_right:fallback/tau > exit_A_left:tau"
+  ],
+  [
+   21.0,
    28,
    "jps-checkpoints_0",
    "exit_B_right",
@@ -466,20 +473,6 @@
    21.0,
    31,
    "jps-distributions_0",
-   "exit_B_right",
-   "exit_B_right:fallback/tau > exit_A_left:tau"
-  ],
-  [
-   22.0,
-   24,
-   "jps-checkpoints_0",
-   "exit_B_right",
-   "exit_B_right:fallback/tau > exit_A_left:tau"
-  ],
-  [
-   22.0,
-   26,
-   "jps-checkpoints_0",
    "exit_B_right",
    "exit_B_right:fallback/tau > exit_A_left:tau"
   ],
@@ -505,7 +498,14 @@
    "exit_B_right:fallback/tau > exit_A_left:tau"
   ],
   [
-   24.0,
+   23.0,
+   26,
+   "jps-checkpoints_0",
+   "exit_B_right",
+   "exit_B_right:fallback/tau > exit_A_left:tau"
+  ],
+  [
+   25.0,
    31,
    "jps-checkpoints_0",
    "exit_B_right",
@@ -533,6 +533,13 @@
    "exit_B_right:fallback/tau > exit_A_left:tau"
   ],
   [
+   28.0,
+   23,
+   "jps-checkpoints_0",
+   "exit_B_right",
+   "exit_B_right:ok > exit_A_left:tau"
+  ],
+  [
    29.0,
    11,
    "jps-checkpoints_0",
@@ -545,13 +552,6 @@
    "jps-checkpoints_0",
    "exit_A_left",
    "exit_A_left:ok > exit_B_right:tau"
-  ],
-  [
-   30.0,
-   27,
-   "jps-checkpoints_0",
-   "exit_B_right",
-   "exit_B_right:ok > exit_A_left:tau"
   ],
   [
    31.0,
@@ -568,6 +568,13 @@
    "exit_A_left:ok > exit_B_right:tau"
   ],
   [
+   33.0,
+   19,
+   "jps-checkpoints_0",
+   "exit_B_right",
+   "exit_B_right:ok > exit_A_left:tau"
+  ],
+  [
    34.0,
    17,
    "jps-checkpoints_0",
@@ -575,45 +582,196 @@
    "exit_A_left:ok > exit_B_right:tau"
   ],
   [
-   34.0,
-   24,
-   "jps-checkpoints_0",
-   "exit_B_right",
-   "exit_B_right:ok > exit_A_left:tau"
-  ],
-  [
-   35.0,
+   37.0,
    26,
    "jps-checkpoints_0",
    "exit_B_right",
    "exit_B_right:ok > exit_A_left:tau"
   ],
   [
-   36.0,
-   23,
-   "jps-checkpoints_0",
-   "exit_A_left",
-   "exit_A_left:ok > exit_B_right:tau"
-  ],
-  [
-   38.0,
+   39.0,
    31,
    "jps-checkpoints_0",
    "exit_B_right",
    "exit_B_right:ok > exit_A_left:tau"
-  ],
-  [
-   41.0,
-   19,
-   "jps-checkpoints_0",
-   "exit_A_left",
-   "exit_A_left:ok > exit_B_right:tau"
   ]
  ],
  "summary": {
   "agents_evacuated": 30,
-  "evacuation_time": 41.03,
+  "evacuation_time": 39.29,
   "total_agents": 30
  },
- "switches": []
+ "switches": [
+  {
+   "agent_id": 2,
+   "new_cost": 18.188,
+   "new_exit": "exit_A_left",
+   "old_cost": 12.848,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 0.67
+  },
+  {
+   "agent_id": 3,
+   "new_cost": 21.892,
+   "new_exit": "exit_A_left",
+   "old_cost": 16.85,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 1.34
+  },
+  {
+   "agent_id": 4,
+   "new_cost": 21.936,
+   "new_exit": "exit_A_left",
+   "old_cost": 16.958,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 2.0
+  },
+  {
+   "agent_id": 5,
+   "new_cost": 21.873,
+   "new_exit": "exit_A_left",
+   "old_cost": 16.951,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 2.67
+  },
+  {
+   "agent_id": 6,
+   "new_cost": 18.578,
+   "new_exit": "exit_A_left",
+   "old_cost": 13.431,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 3.34
+  },
+  {
+   "agent_id": 7,
+   "new_cost": 17.379,
+   "new_exit": "exit_A_left",
+   "old_cost": 12.195,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 4.0
+  },
+  {
+   "agent_id": 8,
+   "new_cost": 20.653,
+   "new_exit": "exit_A_left",
+   "old_cost": 15.794,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 4.67
+  },
+  {
+   "agent_id": 10,
+   "new_cost": 21.121,
+   "new_exit": "exit_A_left",
+   "old_cost": 16.351,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 5.34
+  },
+  {
+   "agent_id": 11,
+   "new_cost": 21.198,
+   "new_exit": "exit_A_left",
+   "old_cost": 16.473,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 6.0
+  },
+  {
+   "agent_id": 12,
+   "new_cost": 20.564,
+   "new_exit": "exit_A_left",
+   "old_cost": 15.84,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 6.67
+  },
+  {
+   "agent_id": 13,
+   "new_cost": 19.652,
+   "new_exit": "exit_A_left",
+   "old_cost": 14.914,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 7.34
+  },
+  {
+   "agent_id": 14,
+   "new_cost": 22.759,
+   "new_exit": "exit_A_left",
+   "old_cost": 18.118,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 8.0
+  },
+  {
+   "agent_id": 15,
+   "new_cost": 18.503,
+   "new_exit": "exit_A_left",
+   "old_cost": 13.775,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 8.67
+  },
+  {
+   "agent_id": 16,
+   "new_cost": 19.604,
+   "new_exit": "exit_A_left",
+   "old_cost": 14.962,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 9.34
+  },
+  {
+   "agent_id": 17,
+   "new_cost": 19.704,
+   "new_exit": "exit_A_left",
+   "old_cost": 15.072,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 10.0
+  },
+  {
+   "agent_id": 18,
+   "new_cost": 22.322,
+   "new_exit": "exit_A_left",
+   "old_cost": 17.525,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 10.67
+  },
+  {
+   "agent_id": 20,
+   "new_cost": 20.282,
+   "new_exit": "exit_A_left",
+   "old_cost": 15.567,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 12.0
+  },
+  {
+   "agent_id": 21,
+   "new_cost": 19.581,
+   "new_exit": "exit_A_left",
+   "old_cost": 14.869,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 12.67
+  },
+  {
+   "agent_id": 26,
+   "new_cost": 16.989,
+   "new_exit": "exit_B_right",
+   "old_cost": 22.943,
+   "old_exit": "exit_A_left",
+   "reason": "allocation_preference",
+   "time_s": 16.0
+  }
+ ]
 }
