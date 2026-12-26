@@ -117,7 +117,7 @@ drops `--fds-dir` and the FDS history outputs, and the FIC run adds
 `--enable-fic-speed`. The exit shares and route-history rows of the two fire
 runs were measured again with the per-agent allocation of #1050.
 
-`config_initial_pre0.json`, `config_initial_pre30.json` and `config_initial_pre60.json` place 100 agents over the branch at t = 0 with a constant pre-movement of 0, 30 or 60 s and a 270 s limit; see [Evacuation with and without the fire](../../docs/howto-with-without-fire.md).
+`config_initial_pre0.json`, `config_initial_pre30.json` and `config_initial_pre60.json` place 100 agents over the branch at t = 0 with a constant pre-movement of 0, 30 or 60 s and a 270 s limit; their journeys are `"allocation": "free"`, so the route cost picks every exit; see [Evacuation with and without the fire](../../docs/howto-with-without-fire.md).
 
 ## Running
 

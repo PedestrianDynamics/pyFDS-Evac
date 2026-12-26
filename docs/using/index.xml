@@ -4136,7 +4136,8 @@ exit by walking distance.&lt;/p>
 spawn. With rerouting on, the default of &lt;code>run.py&lt;/code>, an agent leaves its
 journey&amp;rsquo;s exit for a clearly cheaper one, so the shares need not carry over to
 the exits taken. &lt;code>&amp;quot;allocation&amp;quot;: &amp;quot;hard&amp;quot;&lt;/code> keeps them, and so does
-&lt;code>--no-enable-rerouting&lt;/code>, unless an exit is closed or unknown to the agent. See
+&lt;code>--no-enable-rerouting&lt;/code>, unless an exit is closed or unknown to the agent.
+With &lt;code>&amp;quot;allocation&amp;quot;: &amp;quot;free&amp;quot;&lt;/code> the route cost picks the exits in every case. See
 &lt;a href="#journeys-allocation">&lt;code>allocation&lt;/code>&lt;/a>,
 &lt;a href="#journey-splits-waypoint_routing">Journey splits&lt;/a> and
 &lt;a href="https://pedestriandynamics.org/pyFDS-Evac/models/routing/">Models › Routing&lt;/a>.&lt;/p>
@@ -4159,12 +4160,15 @@ stages.&lt;/p>
 &lt;tr>
 &lt;td>&lt;code>journeys_v2[].allocation&lt;/code>&lt;/td>
 &lt;td>&lt;code>&amp;quot;preference&amp;quot;&lt;/code>&lt;/td>
-&lt;td>&lt;code>&amp;quot;preference&amp;quot;&lt;/code>, &lt;code>&amp;quot;hard&amp;quot;&lt;/code>&lt;/td>
-&lt;td>&lt;code>&amp;quot;preference&amp;quot;&lt;/code>: the agent keeps the exit its journey ends at unless a rival exit costs less than &lt;code>exit_switch_anchor&lt;/code> (0.9) times the allocated route. Rivals are the exits of the spawn area&amp;rsquo;s other journeys or, when its journeys reach one exit only, the exits with an unobstructed direct route from the spawn area. Without rerouting the exit stands. &lt;code>&amp;quot;hard&amp;quot;&lt;/code>: the agent walks to the journey&amp;rsquo;s exit, with and without rerouting. Any other value raises &lt;code>ValueError&lt;/code> naming the journey.&lt;/td>
+&lt;td>&lt;code>&amp;quot;preference&amp;quot;&lt;/code>, &lt;code>&amp;quot;hard&amp;quot;&lt;/code>, &lt;code>&amp;quot;free&amp;quot;&lt;/code>&lt;/td>
+&lt;td>&lt;code>&amp;quot;preference&amp;quot;&lt;/code>: the agent keeps the exit its journey ends at unless a rival exit costs less than &lt;code>exit_switch_anchor&lt;/code> (0.9) times the allocated route. Rivals are the exits of the spawn area&amp;rsquo;s other journeys or, when its journeys reach one exit only, the exits with an unobstructed direct route from the spawn area. Without rerouting the exit stands. &lt;code>&amp;quot;hard&amp;quot;&lt;/code>: the agent walks to the journey&amp;rsquo;s exit, with and without rerouting. &lt;code>&amp;quot;free&amp;quot;&lt;/code>: the journey draws the routes and allocates no exit; the route cost picks the exit among those the spawn area&amp;rsquo;s journeys reach, with and without rerouting. Any other value raises &lt;code>ValueError&lt;/code> naming the journey.&lt;/td>
 &lt;/tr>
 &lt;/tbody>
 &lt;/table>
-&lt;p>One &lt;code>hard&lt;/code> journey through a spawn area makes the whole area hard. The rule
+&lt;p>One &lt;code>hard&lt;/code> journey through a spawn area makes the whole area hard. &lt;code>free&lt;/code> must
+be set on all journeys of a spawn area or on none; a mix raises &lt;code>ValueError&lt;/code>
+naming the area. With &lt;code>free&lt;/code>, the journey weights still split the agents over
+the journeys at spawn, but do not decide their exits. The rule
 is on &lt;a href="https://pedestriandynamics.org/pyFDS-Evac/models/routing/#allocated-exit-preference-or-hard">Models › Routing&lt;/a>.
 In the old format the key sits on &lt;code>journeys[]&lt;/code>.&lt;/p>
 &lt;h2>Simulation settings&lt;span class="hx-absolute -hx-mt-20" id="simulation-settings">&lt;/span>
