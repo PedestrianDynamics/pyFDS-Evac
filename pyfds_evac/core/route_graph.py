@@ -7,7 +7,7 @@ import logging
 import math
 import numbers
 import weakref
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Container, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Protocol
@@ -661,6 +661,54 @@ def preference_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
         if len(_reachable_exits(dist_id, transitions, exits)) == 1:
             nodes.add(dist_id)
     return frozenset(nodes)
+
+
+def hard_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
+    """Spawn areas with an ``"allocation": "hard"`` journey through them."""
+    hard = [
+        j.get("stages", [])
+        for j in raw.get("journeys") or []
+        if isinstance(j, Mapping) and journey_allocation(j) == ALLOCATION_HARD
+    ]
+    return frozenset(
+        dist_id
+        for dist_id in raw.get("distributions") or {}
+        if any(dist_id in stages for stages in hard)
+    )
+
+
+def allocated_exit(
+    origin: str,
+    path_choices: Mapping[str, list[tuple[str, float]]],
+    exits: Container[str],
+) -> str | None:
+    """The one exit an agent's journey leads to from *origin*, or None.
+
+    None when the journey leaves a branch open, loops or ends elsewhere: it
+    then allocates no exit.
+    """
+    stage = origin
+    seen = set()
+    while stage not in exits:
+        choices = path_choices.get(stage, [])
+        if stage in seen or len(choices) != 1:
+            return None
+        seen.add(stage)
+        stage = choices[0][0]
+    return stage
+
+
+def with_only_exit(graph: StageGraph, exit_id: str) -> StageGraph:
+    """A copy of *graph* without the edges into exits other than *exit_id*.
+
+    *graph* is left as it is, and the copy shares its nodes.
+    """
+    others = {e for e in graph.exit_nodes() if e != exit_id}
+    edges = {
+        src: [e for e in out if e.target not in others]
+        for src, out in graph.edges.items()
+    }
+    return replace(graph, edges=edges)
 
 
 def _exits_reached(graph: StageGraph, start: str) -> set[str]:

@@ -895,6 +895,15 @@
  },
  "switches": [
   {
+   "agent_id": 2,
+   "new_cost": 18.188,
+   "new_exit": "exit_A_left",
+   "old_cost": 13.321,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 0.67
+  },
+  {
    "agent_id": 1,
    "new_cost": 16.235,
    "new_exit": "exit_A_left",
@@ -902,6 +911,159 @@
    "old_exit": "exit_B_right",
    "reason": "smoke_reroute",
    "time_s": 1.0
+  },
+  {
+   "agent_id": 3,
+   "new_cost": 21.784,
+   "new_exit": "exit_A_left",
+   "old_cost": 16.918,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 1.34
+  },
+  {
+   "agent_id": 4,
+   "new_cost": 21.784,
+   "new_exit": "exit_A_left",
+   "old_cost": 16.917,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 2.0
+  },
+  {
+   "agent_id": 5,
+   "new_cost": 21.682,
+   "new_exit": "exit_A_left",
+   "old_cost": 16.815,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 2.67
+  },
+  {
+   "agent_id": 6,
+   "new_cost": 18.606,
+   "new_exit": "exit_A_left",
+   "old_cost": 13.739,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 3.34
+  },
+  {
+   "agent_id": 7,
+   "new_cost": 17.349,
+   "new_exit": "exit_A_left",
+   "old_cost": 12.482,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 4.0
+  },
+  {
+   "agent_id": 8,
+   "new_cost": 20.401,
+   "new_exit": "exit_A_left",
+   "old_cost": 15.534,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 4.67
+  },
+  {
+   "agent_id": 10,
+   "new_cost": 20.773,
+   "new_exit": "exit_A_left",
+   "old_cost": 15.906,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 5.34
+  },
+  {
+   "agent_id": 11,
+   "new_cost": 20.773,
+   "new_exit": "exit_A_left",
+   "old_cost": 15.906,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 6.0
+  },
+  {
+   "agent_id": 12,
+   "new_cost": 20.134,
+   "new_exit": "exit_A_left",
+   "old_cost": 15.268,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 6.67
+  },
+  {
+   "agent_id": 13,
+   "new_cost": 19.248,
+   "new_exit": "exit_A_left",
+   "old_cost": 14.382,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 7.34
+  },
+  {
+   "agent_id": 14,
+   "new_cost": 21.815,
+   "new_exit": "exit_A_left",
+   "old_cost": 16.948,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 8.0
+  },
+  {
+   "agent_id": 15,
+   "new_cost": 18.08,
+   "new_exit": "exit_A_left",
+   "old_cost": 13.213,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 8.67
+  },
+  {
+   "agent_id": 16,
+   "new_cost": 18.967,
+   "new_exit": "exit_A_left",
+   "old_cost": 14.101,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 9.34
+  },
+  {
+   "agent_id": 17,
+   "new_cost": 18.949,
+   "new_exit": "exit_A_left",
+   "old_cost": 14.082,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 10.0
+  },
+  {
+   "agent_id": 18,
+   "new_cost": 20.881,
+   "new_exit": "exit_A_left",
+   "old_cost": 16.014,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 10.67
+  },
+  {
+   "agent_id": 19,
+   "new_cost": 21.021,
+   "new_exit": "exit_A_left",
+   "old_cost": 16.154,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 11.34
+  },
+  {
+   "agent_id": 20,
+   "new_cost": 19.102,
+   "new_exit": "exit_A_left",
+   "old_cost": 14.236,
+   "old_exit": "exit_B_right",
+   "reason": "allocation_preference",
+   "time_s": 12.0
   },
   {
    "agent_id": 3,
@@ -1055,6 +1217,15 @@
    "old_exit": "exit_A_left",
    "reason": "fallback",
    "time_s": 13.0
+  },
+  {
+   "agent_id": 26,
+   "new_cost": 14.84,
+   "new_exit": "exit_B_right",
+   "old_cost": 26.311,
+   "old_exit": "exit_A_left",
+   "reason": "allocation_preference",
+   "time_s": 16.0
   }
  ]
 }

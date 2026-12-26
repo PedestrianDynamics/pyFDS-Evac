@@ -117,8 +117,8 @@ COLORS = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2"]
 def journeys() -> list[dict]:
     """One journey per door and exit pair.
 
-    The weights only seed the journey variants; the route ranking at spawn
-    and on reroute picks each agent's path.
+    The weights allocate the agents to the exits, as a preference: with
+    rerouting the route ranking at spawn and on reroute can replace it (#1050).
     """
     routes = [[d, e] for d in DOORS for e in EXITS]
     ids = ["journey_0"] + [f"journey_0_{i}" for i in range(1, len(routes))]
