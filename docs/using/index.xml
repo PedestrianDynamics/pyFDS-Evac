@@ -5049,7 +5049,7 @@ together with its FDS output, so they need a
 the first screenshot show where each control is. Click a screenshot to open
 it at full size.&lt;/p>
 &lt;p>&lt;a href="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/overview.png">&lt;figure>
-&lt;img src="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/overview.png" title="The start screen: 1 scenario picker, 2 parameter groups, 3 Run scenario, 4 results area." alt="The start screen. On the left, the Parameters panel with the Show equivalent Python button in its header, the open Core group with the scenario picker set to iso_table21_coupled, the Smoke group with fields labelled with units such as “Constant extinction (1/m)” and “Smoke update interval (s)”, and the Run scenario and Results only buttons at the bottom. On the right, the left part of the empty results area. Numbered markers: 1 at the scenario picker, 2 at the Smoke group, 3 at Run scenario, 4 at the results area" loading="lazy" />
+&lt;img src="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/overview.png" title="The start screen: 1 scenario picker, 2 parameter groups, 3 Run scenario, 4 results area." alt="The start screen. On the left, the Parameters panel with the Show equivalent Python button in its header, the open Core group with the scenario picker set to iso_table21_coupled, the Smoke group with fields labelled with units such as “Constant extinction (1/m)” and “Smoke update interval (s)” and the Allow fds horizon hold switch, and the Run scenario and Results only buttons at the bottom. On the right, the left part of the empty results area. Numbered markers: 1 at the scenario picker, 2 at the Smoke group, 3 at Run scenario, 4 at the results area" loading="lazy" />
 &lt;figcaption>The start screen: 1 scenario picker, 2 parameter groups, 3 Run scenario, 4 results area.&lt;/figcaption>
 &lt;/figure>&lt;/a>&lt;/p>
 &lt;div class="steps hx-ml-4 hx-mb-12 ltr:hx-border-l rtl:hx-border-r hx-border-gray-200 ltr:hx-pl-6 rtl:hx-pr-6 dark:hx-border-neutral-800 [counter-reset:step]">
@@ -5067,7 +5067,7 @@ the value has one, for example &lt;strong>Smoke slice height (m)&lt;/strong>. Pr
 to a field to read its help text. The groups and their fields are listed
 under &lt;a href="#the-form">The form&lt;/a>.&lt;/p>
 &lt;p>&lt;a href="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/configure.png">&lt;figure>
-&lt;img src="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/configure.png" title="The Smoke group with the FDS folder filled in, and the start of the FED &amp;amp; Tenability group." alt="The Parameters panel with Core collapsed. The Smoke group is open with FDS dir set to assets/iso_table21_coupled/fds, an empty “Constant extinction (1/m)” field, “Smoke update interval (s)” set to 1.0 and “Smoke slice height (m)” set to 1.6. Below it the FED &amp; Tenability group is open with the Disable tenability switch off" loading="lazy" />
+&lt;img src="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/configure.png" title="The Smoke group with the FDS folder filled in, and the start of the FED &amp;amp; Tenability group." alt="The Parameters panel with Core collapsed. The Smoke group is open with FDS dir set to assets/iso_table21_coupled/fds, an empty “Constant extinction (1/m)” field, “Smoke update interval (s)” set to 1.0 and “Smoke slice height (m)” set to 1.6, and the switches Allow fds horizon hold, Require fds coverage and Smoke blind off. Below it the FED &amp; Tenability group is open with the Disable tenability switch off and the incapacitation mode set to Deterministic" loading="lazy" />
 &lt;figcaption>The Smoke group with the FDS folder filled in, and the start of the FED &amp;amp; Tenability group.&lt;/figcaption>
 &lt;/figure>&lt;/a>&lt;/p>
 &lt;h3>Run it&lt;span class="hx-absolute -hx-mt-20" id="run-it">&lt;/span>
@@ -5084,7 +5084,7 @@ the error comes from that field&amp;rsquo;s value, for example &lt;code>Seed: �
 the message is shown as it is, with the exception type under
 &lt;strong>Technical details&lt;/strong>.&lt;/p>
 &lt;p>&lt;a href="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/running.png">&lt;figure>
-&lt;img src="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/running.png" title="A run in progress. The corridor case finishes in about a second, so this shows the larger Haspel scenario of the repository." alt="A progress card titled “Running: Haspel” with the subtitle “run #2 · coupled FDS × JuPedSim step loop” and 25% at the right. Below it a progress bar a quarter full, the line “evacuated 75 of 300 planned · sim 98.7 s · wall 44 s · 25%” and a Cancel run button. Below the card, the console starts with “Configuring rerouting.” and three “Added DirectSteeringStage” lines" loading="lazy" />
+&lt;img src="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/running.png" title="A run in progress. The corridor case finishes in about a second, so this shows the larger Haspel scenario of the repository." alt="A progress card titled “Running: Haspel” with the subtitle “run #2 · coupled FDS × JuPedSim step loop” and 28% at the right. Below it a partly filled progress bar, the line “evacuated 73 of 260 planned · sim 21.9 s · wall 11 s · 28%” and a Cancel run button. Below the card, the console with the line “Configuring rerouting.”" loading="lazy" />
 &lt;figcaption>A run in progress. The corridor case finishes in about a second, so this shows the larger Haspel scenario of the repository.&lt;/figcaption>
 &lt;/figure>&lt;/a>&lt;/p>
 &lt;h3>Look at the results&lt;span class="hx-absolute -hx-mt-20" id="look-at-the-results">&lt;/span>
@@ -5095,8 +5095,8 @@ is stated in words, &amp;ldquo;Complete: all agents evacuated&amp;rdquo; here, f
 tiles for the evacuation time, agents evacuated, agents remaining, agents
 incapacitated and the seed used, and any warnings from the run.&lt;/p>
 &lt;p>&lt;a href="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/results_header.png">&lt;figure>
-&lt;img src="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/results_header.png" title="The results header, the outcome and the FED warning of the corridor run." alt="The top of the results. A header reads “Results run #1 · iso_table21_coupled · 2026-10-04T10:32:40&amp;#43;00:00” with the buttons Show Python for this run and Clear results, and the line “Starting a new run replaces these results in this view; the files on disk are kept.” Below it, a check mark and “Complete: all agents evacuated”, then five tiles: Evacuation time 85.3 s, Evacuated 1 of 1 agents, Remaining 0 agents, Incapacitated “not modelled in this run” with the help line “Agents that reached the incapacitation threshold (gas or heat FED). Counted separately from Remaining.” and a Gas FED link, and Seed used 420. Below the tiles, a Warning box, “1 warning for run #1”, saying that FED is disabled for assets/iso_table21_coupled/fds because it has no CO, CO2 or O2 slices" loading="lazy" />
-&lt;figcaption>The results header, the outcome and the FED warning of the corridor run.&lt;/figcaption>
+&lt;img src="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/results_header.png" title="The results header, the outcome and the two warnings of the corridor run." alt="The top of the results. A header reads “Results run #1 · iso_table21_coupled · 2026-12-26T18:20:42&amp;#43;00:00” with the buttons Show Python for this run and Clear results, and the line “Starting a new run replaces these results in this view; the files on disk are kept.” Below it, a check mark and “Complete: all agents evacuated”, then five tiles: Evacuation time 85.3 s, Evacuated 1 of 1 agents, Remaining 0 agents, Incapacitated “not modelled in this run” with the help line “Agents that reached the incapacitation threshold (gas or heat FED). Counted separately from Remaining.” and a Gas FED link, and Seed used 420. Below the tiles, a Warning box, “2 warnings for run #1”: FED is disabled for assets/iso_table21_coupled/fds because it has no CO, CO2 or O2 slices, and the route foresight reaches beyond the last FDS frame at 150 s" loading="lazy" />
+&lt;figcaption>The results header, the outcome and the two warnings of the corridor run.&lt;/figcaption>
 &lt;/figure>&lt;/a>&lt;/p>
 &lt;p>Further down, press play in
 &lt;strong>Trajectories&lt;/strong> to replay the run, or drag the time slider. Scroll over the
@@ -5131,7 +5131,7 @@ slice could not be read&amp;rdquo;.&lt;/li>
 &lt;/div>
 &lt;/details>
 &lt;p>&lt;a href="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/replay.png">&lt;figure>
-&lt;img src="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/replay.png" title="The replay at 41 s with the smoke layer on, zoomed in on the agent. Every cell lies in the 0.5 bin (0.5 ≤ K &amp;lt; 1 1/m). The FDS slice has output at 0 s and 100 s only, so the frame time reads 0.0 s until the replay passes 50 s." alt="The Trajectories panel at t = 41 s, zoomed in on the corridor. The corridor is one flat grey band, the smoke layer, with one yellow agent in it. Below the plan: a play button, the time slider, a reset-view button, speed buttons 1×, 2×, 5×, 10× and 50×, and a custom speed field. Under them, the Smoke layer button set to on, and the legend “Smoke K (1/m)” with swatches 0.1, 0.5, 1, 3 and ≥10 from light to dark grey, followed by “FDS slice z = 1.5 m (setting 1.6 m) · frame t = 0.0 s”" loading="lazy" />
+&lt;img src="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/replay.png" title="The replay at 41 s with the smoke layer on, zoomed in on the agent. Every cell lies in the 0.5 bin (0.5 ≤ K &amp;lt; 1 1/m). The FDS slice has output at 0 s and 100 s only, so the frame time reads 0.0 s until the replay passes 50 s." alt="The Trajectories panel at t = 41 s, zoomed in on the corridor. The corridor is one flat grey band, the smoke layer, with one yellow agent in it. Below the plan: a play button, the time slider, a reset-view button, speed buttons 1× (marked with a check), 2×, 5×, 10× and 50×, and a custom speed field. Under them, the Smoke layer button set to on, and the legend “Smoke K (1/m)” with swatches 0.1, 0.5, 1, 3 and ≥10 from light to dark grey, followed by “FDS slice z = 1.5 m (setting 1.6 m) · frame t = 0.0 s”" loading="lazy" />
 &lt;figcaption>The replay at 41 s with the smoke layer on, zoomed in on the agent. Every cell lies in the 0.5 bin (0.5 ≤ K &amp;lt; 1 1/m). The FDS slice has output at 0 s and 100 s only, so the frame time reads 0.0 s until the replay passes 50 s.&lt;/figcaption>
 &lt;/figure>&lt;/a>&lt;/p>
 &lt;p>The &lt;strong>Smoke&lt;/strong> chart below the replay plots, against simulated time from 0 to
@@ -5154,9 +5154,11 @@ map grows in this one-agent corridor.&lt;/p>
 &lt;p class="docs-checkpoint__title">&lt;span class="docs-checkpoint__icon" aria-hidden="true">✓&lt;/span> The run finished&lt;/p>
 &lt;div class="docs-checkpoint__body">
 &lt;p>The agent leaves the corridor after 85.3 s, and the run reports 1 of 1
-agent evacuated. The &lt;strong>Warning&lt;/strong> box says that FED is disabled: this deck
-writes only the soot extinction slice, no CO, CO₂ or O₂, so the warning is
-expected here. The same run from the command line,&lt;/p>
+agent evacuated. The &lt;strong>Warning&lt;/strong> box holds two warnings, both expected here.
+FED is disabled because this deck writes only the soot extinction slice, no
+CO, CO₂ or O₂. The route foresight reaches beyond the last FDS frame at
+150 s, so the smoke ahead is read from that frame. The same run from the
+command line,&lt;/p>
 &lt;div class="hextra-code-block hx-relative hx-mt-6 first:hx-mt-0 hx-group/code">
 &lt;div>&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-bash" data-lang="bash">&lt;span style="display:flex;">&lt;span>uv run python run.py --scenario assets/iso_table21_coupled &lt;span style="color:#ae81ff">\
 &lt;/span>&lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>&lt;span style="color:#ae81ff">&lt;/span> --fds-dir assets/iso_table21_coupled/fds&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;/div>&lt;div class="hextra-code-copy-btn-container hx-opacity-0 hx-transition group-hover/code:hx-opacity-100 hx-flex hx-gap-1 hx-absolute hx-m-[11px] hx-right-0 hx-top-0">
@@ -5295,9 +5297,9 @@ cancelled before the first progress sample.&lt;/p>
 &lt;p>&lt;strong>Clear results&lt;/strong> asks for confirmation first: &amp;ldquo;Clear the results of run #N
 from this view? The files on disk are kept.&amp;rdquo; &lt;strong>Clear&lt;/strong> on a rejected, crashed or
 cancelled run does not ask. A reload of the page shows the state the server
-holds, so results survive a refresh. The form itself returns to its
-defaults, so the Settings changed banner appears until you set the run&amp;rsquo;s
-settings again.&lt;/p>
+holds, so results survive a refresh. After a finished run, complete or
+incomplete, the form is refilled with that run&amp;rsquo;s settings. Otherwise it
+returns to its defaults.&lt;/p>
 &lt;p>The outcome line comes from the run&amp;rsquo;s status, not from whether the run
 raised an error. It reads &amp;ldquo;Complete: all agents evacuated&amp;rdquo; when every agent
 has entered and left, and &amp;ldquo;Incomplete: time limit reached, &lt;em>k&lt;/em> agents
@@ -5407,7 +5409,7 @@ run&lt;/strong>.&lt;/li>
 &lt;/ul>
 &lt;p>Both open a dialog with &lt;strong>Copy&lt;/strong> and &lt;strong>Download .py&lt;/strong>.&lt;/p>
 &lt;p>&lt;a href="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/run_code_dialog.png">&lt;figure>
-&lt;img src="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/run_code_dialog.png" title="The run-code dialog for run #1 of blind_spawn_discovery." alt="Dialog titled “Code for run #1 · blind_spawn_discovery” with its start time and a RUN #1 badge. Below it the line “Status: Complete: all agents evacuated (30 of 30), evacuation time 34.9 s, incapacitation not modelled”, five notices on packages, files not included, paths, outputs and reproducibility, a collapsed “Details: what the GUI adds or leaves out” line, and the start of the script: comment lines with the pyfds-evac version, git commit, run number, start time and scenario, followed by the imports" loading="lazy" />
+&lt;img src="https://pedestriandynamics.org/pyFDS-Evac/images/web-gui/run_code_dialog.png" title="The run-code dialog for run #1 of blind_spawn_discovery." alt="Dialog titled “Code for run #1 · blind_spawn_discovery” with its start time and a RUN #1 badge. Below it the line “Status: Complete: all agents evacuated (30 of 30), evacuation time 34.9 s, incapacitation not modelled”, five notices on packages, files not included, paths, outputs and reproducibility, a collapsed “Details: what the GUI adds or leaves out” line, and the start of the script: comment lines with the pyfds-evac version, git commit, run number, start time, scenario and notices, followed by the imports" loading="lazy" />
 &lt;figcaption>The run-code dialog for run #1 of blind_spawn_discovery.&lt;/figcaption>
 &lt;/figure>&lt;/a>&lt;/p>
 &lt;h3>Save a run and run it again&lt;span class="hx-absolute -hx-mt-20" id="save-a-run-and-run-it-again">&lt;/span>
@@ -5448,8 +5450,8 @@ title="Copy code"
 &lt;aside class="docs-checkpoint" aria-label="Expected result: Script run completed">
 &lt;p class="docs-checkpoint__title">&lt;span class="docs-checkpoint__icon" aria-hidden="true">✓&lt;/span> Script run completed&lt;/p>
 &lt;div class="docs-checkpoint__body">
-&lt;p>After the model&amp;rsquo;s own progress and log lines, the script ends with
-(pyfds-evac 0.8.0; path shortened):&lt;/p>
+&lt;p>After the model&amp;rsquo;s own progress and log lines, the script reports the result
+and the files it wrote, among them (pyfds-evac 0.9.0; path shortened):&lt;/p>
 &lt;div class="hextra-code-block hx-relative hx-mt-6 first:hx-mt-0 hx-group/code">
 &lt;div>&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-text" data-lang="text">&lt;span style="display:flex;">&lt;span>Simulation finished in 34.87 s (30/30 evacuated).
 &lt;/span>&lt;/span>&lt;span style="display:flex;">&lt;span>Trajectory SQLite: /…/pyfds_evac_blind_spawn_discovery_run1_20260929T182009Z_output/blind_spawn_discovery.sqlite&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;/div>&lt;div class="hextra-code-copy-btn-container hx-opacity-0 hx-transition group-hover/code:hx-opacity-100 hx-flex hx-gap-1 hx-absolute hx-m-[11px] hx-right-0 hx-top-0">
