@@ -30,8 +30,9 @@ sensor (Eqs. 4–5) nor his risk tolerance; the
 [routing model page](/models/routing.md#deviations-from-the-literature)
 describes them. The scripts `scripts/docs/schroeder2015_route.py` and
 `scripts/docs/schroeder2015_fire_figures.py` print every number and draw
-every figure on this page; `scripts/docs/study_animations.py` draws the
-animation. The page reports research software applied to
+every figure on this page, except the numbers of
+[A regulatory fire instead of ours](#a-regulatory-fire-instead-of-ours);
+`scripts/docs/study_animations.py` draws the animation. The page reports research software applied to
 one scenario and gives no design or safety verdict.
 {{< /callout >}}
 
@@ -492,14 +493,16 @@ numbers differ slightly from the tables above (gate 0.697 here, 0.702 there).
 | PVC (main) | gate | 0.697 | +0.177 (+0.135, +0.219) | 2–9 | 0.097 | 0.10 (floor) |
 | PVC (main) | additive | 0.507 | −0.014 (−0.020, −0.007), below 0.048 | 2–9 | 0.097 | 0.10 (floor) |
 
-Mean of 10 seeds for the shares; the FED and the speed factor are the
-extremes over all agents and seeds.
+Mean of 10 seeds for the shares, with t-based intervals over the seeds; ΔE
+is computed before rounding. The FED and the speed factor are the extremes
+over all agents and seeds. Heat FED was off.
 
 - **The direction of the gate result holds.** On both fires `gate` moves
   agents to exit E by more than the 0.048 threshold.
-- **Its size is not shown to be equal.** The shift is smaller on the C/VM2
-  fire by 0.030 (paired by seed, 95 % CI 0.011 to 0.050). The interval
-  reaches just past 0.048, so an equal size was not established.
+- **Its size depends on the fire.** The shift is smaller on the C/VM2 fire
+  by 0.030 (paired by seed, 95 % CI 0.011 to 0.050). The margin for calling
+  the two sizes equal, set before the runs, was an interval within ±0.048;
+  it is not met.
 - **`additive` stays below the threshold on both fires.**
 - **The exposure depends strongly on the fire.** The largest FED is 3.6 times
   higher on the PVC fire. There the walking speed drops to its floor and 2
@@ -509,6 +512,11 @@ extremes over all agents and seeds.
 There is one FDS run per fire, so the intervals cover the crowd and not the
 fire. The fires differ in soot, CO and fuel together, so the comparison does
 not isolate the effect of soot.
+
+The runs use `run_p1.sh` as in [Reproduce](#reproduce), with the FDS output
+of `a047_cvm2_h40` and of the main fire. They, the plan and the script that
+computes the table are in the study's data folder,
+`fds-evac-data/schroeder2015-route/runs_1013_e0b3951b/`.
 
 ## How far to trust the numbers
 
@@ -565,7 +573,7 @@ not isolate the effect of soot.
   walked at least 0.47 m in the last 30 s.
 - **Gas.** The largest gas FED of any agent in any run is 0.117; nobody is
   incapacitated by gas.
-- **Heat.** Heat FED was off in all 90 fire-arm runs, so heat entered
+- **Heat.** Heat FED was off in all fire-arm runs, so heat entered
   neither routing nor tenability, and "nobody incapacitated" covers gas
   only. A post hoc estimate samples the FDS temperature at 1.6 m at the
   agents' positions every 1 s. On the main fire, agents meet up to 167 °C,
