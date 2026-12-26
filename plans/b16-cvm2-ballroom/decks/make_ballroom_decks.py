@@ -132,12 +132,15 @@ def slices():
 
 
 def evac_meshes(dx):
-    x_lo, x_hi = X0 - 0.4, X1 + WALL + 0.2
-    y_lo, y_hi = Y0 - 0.4, Y1 + 0.4
-    nx, ny = round((x_hi - x_lo) / dx), round((y_hi - y_lo) / dx)
+    # Whole cells from the outer wall faces x 20, y 20, so walls stay on the grid.
+    pad = math.ceil(0.4 / dx - 1e-9) * dx
+    x_lo, y_lo = X0 - pad, Y0 - pad
+    nx = math.ceil((X1 + WALL + 0.2 - x_lo) / dx - 1e-9)
+    ny = math.ceil((Y1 + pad - y_lo) / dx - 1e-9)
+    x_hi, y_hi = x_lo + nx * dx, y_lo + ny * dx
     return [
         "! --- Evacuation mesh, one cell in z; its picks OBST between z 0.4 and 1.6 m ---",
-        f"&MESH IJK={nx},{ny},1, XB={x_lo:.1f},{x_hi:.1f},{y_lo:.1f},{y_hi:.1f},{EVAC_Z[0]},{EVAC_Z[1]},",
+        f"&MESH IJK={nx},{ny},1, XB={x_lo:g},{x_hi:g},{y_lo:g},{y_hi:g},{EVAC_Z[0]},{EVAC_Z[1]},",
         "      EVAC_Z_OFFSET=1.0, EVACUATION=.TRUE., EVAC_HUMANS=.TRUE., ID='BallroomEvac' /",
     ]
 

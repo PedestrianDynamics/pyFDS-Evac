@@ -486,6 +486,14 @@ Every exit is a strip 0.5 m deep (`--exit-depth`) on the room side of its
 line, after the line is put on the evacuation grid as FDS+Evac does. An exit
 is never moved to reach the walkable area. One whose strip is empty, or narrower than 0.1 m, is dropped at error level, and `init` exits
 with 3 although the scenario can run.
+
+An agent leaves the simulation when it enters the strip. Where the strip
+reaches past the inner wall face, agents leave before they pass the door
+opening, so the opening does not limit the flow and exit times come out too
+short. In the [C/VM2 ballroom](study-cvm2-ballroom.md) the last exit was
+about 10 s early. If door flow matters in your case, move the exit
+`coordinates` in `config.json` into the opening
+([#1056](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/1056)).
 {{< /details >}}
 
 {{< details title="Agents and settings" closed="true" >}}

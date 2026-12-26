@@ -1,9 +1,9 @@
 # FDS 6.7.7 + C/VM2 ballroom on JURECA: command sequence (#808)
 
 Every command is run by hand. The build, the A -> B -> C step chain and
-the fetch script were run on JURECA with the FDS+Evac guide decks; the
-ballroom decks themselves have not been run. Stop at the first failed
-check. Do not submit anything (`--go`) without your own go-ahead.
+the fetch script were run on JURECA with the FDS+Evac guide decks and, on
+2026-11-21, with the ballroom decks (0.4 m evacuation grid). Stop at the
+first failed check. Do not submit anything (`--go`) without your own go-ahead.
 
 The existing FDS 6.10.1 build is not touched: FDS 6.7.7 lives in
 `$PROJECT/$USER/fds-6.7.7`, runs in `$PROJECT/$USER/fds-evac-runs/cvm2-ballroom/`,
@@ -133,3 +133,36 @@ Binary: `Build/mpi_gnu_linux_64/fds_mpi_gnu_linux_64`.
 7. Record in the study page: FDS tag and commit from
    `build_manifest.txt`, modules and compiler, deck sha256 from each run
    record.
+
+## Second evacuation grid (0.25 m)
+
+The same chain on `decks/evac_dx025/`, in its own run folder. The fire step
+is needed again because the `.fed` file is written per evacuation cell. The
+decks end at 600 s instead of 1,200 s: on the 0.4 m grid everyone was out by
+288 s. The 0.4 m fire step took 4 h 46 min for 1,200 s on 8 processes, so
+expect about 2.5 h; `init` and the repeats took 2 to 3 min each.
+
+```bash
+# on the laptop
+rsync -av plans/b16-cvm2-ballroom/hpc/ jureca:cvm2-hpc/
+rsync -av plans/b16-cvm2-ballroom/decks/evac_dx025/ jureca:cvm2-hpc/evac_dx025/
+
+# on JURECA
+jutil env activate -p cias-7
+cd ~/cvm2-hpc
+export RUNS_BASE=$PROJECT/$USER/fds-evac-runs/cvm2-ballroom-dx025
+CHAIN="bash submit_ballroom.sh --init-deck evac_dx025/cvm2_ballroom_A.fds \
+  --fire-deck evac_dx025/cvm2_ballroom_B.fds --mc-deck evac_dx025/cvm2_ballroom_C.fds \
+  --nmpi 8 --wall-init 01:00:00 --wall-fire 06:00:00 --wall-mc 01:00:00"
+$CHAIN          # dry run: 12 WOULD RUN lines
+$CHAIN --go     # submits
+
+# on the laptop, when all jobs are done
+REMOTE_BASE=/p/project1/cias-7/<remote user>/fds-evac-runs/cvm2-ballroom-dx025 \
+  bash plans/b16-cvm2-ballroom/hpc/fetch_ballroom.sh \
+  ~/sciebo/fds-evac-data/cvm2-ballroom-dx025
+```
+
+`RUNS_BASE` must be set in the shell that submits: the jobs inherit it. If
+`STAGES_MODULE` or `TOOLCHAIN_MODULES_OVERRIDE` was set for the first chain,
+set it again.
