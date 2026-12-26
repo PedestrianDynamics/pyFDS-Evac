@@ -85,7 +85,7 @@ together with its FDS output, so they need a
 the first screenshot show where each control is. Click a screenshot to open
 it at full size.
 
-[![The start screen. On the left, the Parameters panel with the Show equivalent Python button in its header, the open Core group with the scenario picker set to iso_table21_coupled, the Smoke group with fields labelled with units such as "Constant extinction (1/m)" and "Smoke update interval (s)", and the Run scenario and Results only buttons at the bottom. On the right, the left part of the empty results area. Numbered markers: 1 at the scenario picker, 2 at the Smoke group, 3 at Run scenario, 4 at the results area](/images/web-gui/overview.png "The start screen: 1 scenario picker, 2 parameter groups, 3 Run scenario, 4 results area.")](images/web-gui/overview.png)
+[![The start screen. On the left, the Parameters panel with the Show equivalent Python button in its header, the open Core group with the scenario picker set to iso_table21_coupled, the Smoke group with fields labelled with units such as "Constant extinction (1/m)" and "Smoke update interval (s)" and the Allow fds horizon hold switch, and the Run scenario and Results only buttons at the bottom. On the right, the left part of the empty results area. Numbered markers: 1 at the scenario picker, 2 at the Smoke group, 3 at Run scenario, 4 at the results area](/images/web-gui/overview.png "The start screen: 1 scenario picker, 2 parameter groups, 3 Run scenario, 4 results area.")](images/web-gui/overview.png)
 
 {{% steps %}}
 
@@ -106,7 +106,7 @@ the value has one, for example **Smoke slice height (m)**. Press **?** next
 to a field to read its help text. The groups and their fields are listed
 under [The form](#the-form).
 
-[![The Parameters panel with Core collapsed. The Smoke group is open with FDS dir set to assets/iso_table21_coupled/fds, an empty "Constant extinction (1/m)" field, "Smoke update interval (s)" set to 1.0 and "Smoke slice height (m)" set to 1.6. Below it the FED & Tenability group is open with the Disable tenability switch off](/images/web-gui/configure.png "The Smoke group with the FDS folder filled in, and the start of the FED & Tenability group.")](images/web-gui/configure.png)
+[![The Parameters panel with Core collapsed. The Smoke group is open with FDS dir set to assets/iso_table21_coupled/fds, an empty "Constant extinction (1/m)" field, "Smoke update interval (s)" set to 1.0 and "Smoke slice height (m)" set to 1.6, and the switches Allow fds horizon hold, Require fds coverage and Smoke blind off. Below it the FED & Tenability group is open with the Disable tenability switch off and the incapacitation mode set to Deterministic](/images/web-gui/configure.png "The Smoke group with the FDS folder filled in, and the start of the FED & Tenability group.")](images/web-gui/configure.png)
 
 ### Run it
 
@@ -124,7 +124,7 @@ the error comes from that field's value, for example `Seed: …`; otherwise
 the message is shown as it is, with the exception type under
 **Technical details**.
 
-[![A progress card titled "Running: Haspel" with the subtitle "run #2 · coupled FDS × JuPedSim step loop" and 25% at the right. Below it a progress bar a quarter full, the line "evacuated 75 of 300 planned · sim 98.7 s · wall 44 s · 25%" and a Cancel run button. Below the card, the console starts with "Configuring rerouting." and three "Added DirectSteeringStage" lines](/images/web-gui/running.png "A run in progress. The corridor case finishes in about a second, so this shows the larger Haspel scenario of the repository.")](images/web-gui/running.png)
+[![A progress card titled "Running: Haspel" with the subtitle "run #2 · coupled FDS × JuPedSim step loop" and 28% at the right. Below it a partly filled progress bar, the line "evacuated 73 of 260 planned · sim 21.9 s · wall 11 s · 28%" and a Cancel run button. Below the card, the console with the line "Configuring rerouting."](/images/web-gui/running.png "A run in progress. The corridor case finishes in about a second, so this shows the larger Haspel scenario of the repository.")](images/web-gui/running.png)
 
 ### Look at the results
 
@@ -135,7 +135,7 @@ is stated in words, "Complete: all agents evacuated" here, followed by
 tiles for the evacuation time, agents evacuated, agents remaining, agents
 incapacitated and the seed used, and any warnings from the run.
 
-[![The top of the results. A header reads "Results  run #1 · iso_table21_coupled · 2026-10-04T10:32:40+00:00" with the buttons Show Python for this run and Clear results, and the line "Starting a new run replaces these results in this view; the files on disk are kept." Below it, a check mark and "Complete: all agents evacuated", then five tiles: Evacuation time 85.3 s, Evacuated 1 of 1 agents, Remaining 0 agents, Incapacitated "not modelled in this run" with the help line "Agents that reached the incapacitation threshold (gas or heat FED). Counted separately from Remaining." and a Gas FED link, and Seed used 420. Below the tiles, a Warning box, "1 warning for run #1", saying that FED is disabled for assets/iso_table21_coupled/fds because it has no CO, CO2 or O2 slices](/images/web-gui/results_header.png "The results header, the outcome and the FED warning of the corridor run.")](images/web-gui/results_header.png)
+[![The top of the results. A header reads "Results  run #1 · iso_table21_coupled · 2026-12-26T18:20:42+00:00" with the buttons Show Python for this run and Clear results, and the line "Starting a new run replaces these results in this view; the files on disk are kept." Below it, a check mark and "Complete: all agents evacuated", then five tiles: Evacuation time 85.3 s, Evacuated 1 of 1 agents, Remaining 0 agents, Incapacitated "not modelled in this run" with the help line "Agents that reached the incapacitation threshold (gas or heat FED). Counted separately from Remaining." and a Gas FED link, and Seed used 420. Below the tiles, a Warning box, "2 warnings for run #1": FED is disabled for assets/iso_table21_coupled/fds because it has no CO, CO2 or O2 slices, and the route foresight reaches beyond the last FDS frame at 150 s](/images/web-gui/results_header.png "The results header, the outcome and the two warnings of the corridor run.")](images/web-gui/results_header.png)
 
 Further down, press play in
 **Trajectories** to replay the run, or drag the time slider. Scroll over the
@@ -167,7 +167,7 @@ One muted line takes the place of the layer:
 A run without a smoke source shows no line.
 {{< /details >}}
 
-[![The Trajectories panel at t = 41 s, zoomed in on the corridor. The corridor is one flat grey band, the smoke layer, with one yellow agent in it. Below the plan: a play button, the time slider, a reset-view button, speed buttons 1×, 2×, 5×, 10× and 50×, and a custom speed field. Under them, the Smoke layer button set to on, and the legend "Smoke K (1/m)" with swatches 0.1, 0.5, 1, 3 and ≥10 from light to dark grey, followed by "FDS slice z = 1.5 m (setting 1.6 m) · frame t = 0.0 s"](/images/web-gui/replay.png "The replay at 41 s with the smoke layer on, zoomed in on the agent. Every cell lies in the 0.5 bin (0.5 ≤ K < 1 1/m). The FDS slice has output at 0 s and 100 s only, so the frame time reads 0.0 s until the replay passes 50 s.")](images/web-gui/replay.png)
+[![The Trajectories panel at t = 41 s, zoomed in on the corridor. The corridor is one flat grey band, the smoke layer, with one yellow agent in it. Below the plan: a play button, the time slider, a reset-view button, speed buttons 1× (marked with a check), 2×, 5×, 10× and 50×, and a custom speed field. Under them, the Smoke layer button set to on, and the legend "Smoke K (1/m)" with swatches 0.1, 0.5, 1, 3 and ≥10 from light to dark grey, followed by "FDS slice z = 1.5 m (setting 1.6 m) · frame t = 0.0 s"](/images/web-gui/replay.png "The replay at 41 s with the smoke layer on, zoomed in on the agent. Every cell lies in the 0.5 bin (0.5 ≤ K < 1 1/m). The FDS slice has output at 0 s and 100 s only, so the frame time reads 0.0 s until the replay passes 50 s.")](images/web-gui/replay.png)
 
 The **Smoke** chart below the replay plots, against simulated time from 0 to
 the end of the run, the mean speed factor (solid, left axis, 0 to 1) and the
@@ -186,9 +186,11 @@ map grows in this one-agent corridor.
 
 {{< checkpoint title="The run finished" >}}
 The agent leaves the corridor after 85.3 s, and the run reports 1 of 1
-agent evacuated. The **Warning** box says that FED is disabled: this deck
-writes only the soot extinction slice, no CO, CO₂ or O₂, so the warning is
-expected here. The same run from the command line,
+agent evacuated. The **Warning** box holds two warnings, both expected here.
+FED is disabled because this deck writes only the soot extinction slice, no
+CO, CO₂ or O₂. The route foresight reaches beyond the last FDS frame at
+150 s, so the smoke ahead is read from that frame. The same run from the
+command line,
 
 ```bash
 uv run python run.py --scenario assets/iso_table21_coupled \
@@ -270,9 +272,9 @@ cancelled before the first progress sample.
 **Clear results** asks for confirmation first: "Clear the results of run #N
 from this view? The files on disk are kept." **Clear** on a rejected, crashed or
 cancelled run does not ask. A reload of the page shows the state the server
-holds, so results survive a refresh. The form itself returns to its
-defaults, so the Settings changed banner appears until you set the run's
-settings again.
+holds, so results survive a refresh. After a finished run, complete or
+incomplete, the form is refilled with that run's settings. Otherwise it
+returns to its defaults.
 
 The outcome line comes from the run's status, not from whether the run
 raised an error. It reads "Complete: all agents evacuated" when every agent
@@ -391,7 +393,7 @@ Two buttons open the code:
 
 Both open a dialog with **Copy** and **Download .py**.
 
-[![Dialog titled "Code for run #1 · blind_spawn_discovery" with its start time and a RUN #1 badge. Below it the line "Status: Complete: all agents evacuated (30 of 30), evacuation time 34.9 s, incapacitation not modelled", five notices on packages, files not included, paths, outputs and reproducibility, a collapsed "Details: what the GUI adds or leaves out" line, and the start of the script: comment lines with the pyfds-evac version, git commit, run number, start time and scenario, followed by the imports](/images/web-gui/run_code_dialog.png "The run-code dialog for run #1 of blind_spawn_discovery.")](images/web-gui/run_code_dialog.png)
+[![Dialog titled "Code for run #1 · blind_spawn_discovery" with its start time and a RUN #1 badge. Below it the line "Status: Complete: all agents evacuated (30 of 30), evacuation time 34.9 s, incapacitation not modelled", five notices on packages, files not included, paths, outputs and reproducibility, a collapsed "Details: what the GUI adds or leaves out" line, and the start of the script: comment lines with the pyfds-evac version, git commit, run number, start time, scenario and notices, followed by the imports](/images/web-gui/run_code_dialog.png "The run-code dialog for run #1 of blind_spawn_discovery.")](images/web-gui/run_code_dialog.png)
 
 ### Save a run and run it again
 
@@ -414,8 +416,8 @@ Both open a dialog with **Copy** and **Download .py**.
    ```
 
 {{< checkpoint title="Script run completed" >}}
-After the model's own progress and log lines, the script ends with
-(pyfds-evac 0.8.0; path shortened):
+After the model's own progress and log lines, the script reports the result
+and the files it wrote, among them (pyfds-evac 0.9.0; path shortened):
 
 ```text
 Simulation finished in 34.87 s (30/30 evacuated).
