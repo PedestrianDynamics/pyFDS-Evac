@@ -19,7 +19,8 @@ jobs:
     if: >-
       github.event_name == 'pull_request' ||
       (github.event.issue.pull_request &&
-       startsWith(github.event.comment.body, '/blablador-review'))
+       startsWith(github.event.comment.body, '/blablador-review') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     permissions:
       contents: read
       pull-requests: write
@@ -31,5 +32,8 @@ jobs:
       bla_version: v4.2.0
       model: deepseek-v4.1-flash-at-hzdr
       fallback_model: alias-large
+      # Posts as the GitHub App blablador-bot-peddyn, owned by PedestrianDynamics.
+      app_id: "6403818"
     secrets:
       BLABLADOR_API_KEY: ${{ secrets.BLABLADOR_API_KEY }}
+      BLABLADOR_BOT_PRIVATE_KEY: ${{ secrets.BLABLADOR_BOT_PRIVATE_KEY }}
