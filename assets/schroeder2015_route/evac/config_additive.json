@@ -241,7 +241,8 @@
       "sequence": [
         "jps-checkpoints_doorA",
         "exit_E"
-      ]
+      ],
+      "allocation": "free"
     },
     {
       "id": "journey_0_1",
@@ -250,7 +251,8 @@
       "sequence": [
         "jps-checkpoints_doorA",
         "exit_F"
-      ]
+      ],
+      "allocation": "free"
     },
     {
       "id": "journey_0_2",
@@ -259,7 +261,8 @@
       "sequence": [
         "jps-checkpoints_doorB",
         "exit_E"
-      ]
+      ],
+      "allocation": "free"
     },
     {
       "id": "journey_0_3",
@@ -268,7 +271,8 @@
       "sequence": [
         "jps-checkpoints_doorB",
         "exit_F"
-      ]
+      ],
+      "allocation": "free"
     }
   ]
 }

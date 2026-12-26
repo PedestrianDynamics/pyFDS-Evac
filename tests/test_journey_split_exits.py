@@ -25,9 +25,10 @@ from pyfds_evac.core.route_graph import (
     RouteCostConfig,
     StageGraph,
     allocated_exit,
+    free_nodes,
     hard_nodes,
     rank_routes,
-    with_only_exit,
+    with_only_exits,
 )
 from pyfds_evac.core.scenario import load_scenario, run_scenario
 
@@ -215,7 +216,7 @@ def test_smoke_does_not_offer_a_hard_agent_another_exit():
     smoke = golden.ArmField({"west": 0.6})
     ranked = {
         g: [rc.exit_id for rc in rank_routes(gr, "D0", 5.0, 0.0, smoke, None, golden._gate())]
-        for g, gr in {"all": graph, "hard": with_only_exit(graph, "west")}.items()
+        for g, gr in {"all": graph, "hard": with_only_exits(graph, ["west"])}.items()
     }  # fmt: skip
     assert ranked == {"all": ["east", "west"], "hard": ["west"]}
     assert [e.target for e in graph.edges["D0"]] == ["west", "east"]
@@ -240,3 +241,94 @@ def test_one_hard_journey_makes_its_spawn_area_hard():
         ],
     }
     assert hard_nodes(raw) == {"D0"}
+
+
+# ── "allocation": "free": the drawn routes without an allocated exit (#1052) ──
+
+
+@pytest.mark.parametrize("flow", [False, True], ids=["initial", "flow"])
+@pytest.mark.parametrize("mode", MODES)
+def test_free_journeys_leave_the_exit_to_the_route_cost(
+    mode, flow, tmp_path, monkeypatch
+):
+    """The east door is nearer from both areas, whatever the weights say."""
+    history, routes = _run(mode, _deck("free", flow), tmp_path, monkeypatch)
+    assert _exits(history) == {"east": 2 * (WEST + EAST)}
+    assert routes == []
+
+
+@pytest.mark.parametrize("mode", ["run_off", "run_on"])
+def test_free_offers_no_exit_that_is_not_drawn(mode, tmp_path, monkeypatch):
+    """Both journeys end at the west door; the nearer east one is no rival."""
+    raw = _deck("free")
+    for journey in raw["journeys_v2"]:
+        journey["sequence"] = ["west"]
+    history, routes = _run(mode, raw, tmp_path, monkeypatch)
+    assert _exits(history) == {"west": 2 * (WEST + EAST)}
+    assert routes == []
+
+
+@pytest.mark.parametrize("other", ["hard", "preference", None])
+def test_a_spawn_area_mixing_free_with_another_allocation_is_refused(
+    other, tmp_path, monkeypatch
+):
+    raw = _deck("free")
+    raw["journeys_v2"][1].pop("allocation")
+    if other is not None:
+        raw["journeys_v2"][1]["allocation"] = other
+    with pytest.raises(ValueError, match="area_a.*to_west.*to_east"):
+        _run("run_off", raw, tmp_path, monkeypatch)
+
+
+def test_free_is_read_from_the_old_journeys_format():
+    raw = {
+        "distributions": {"D0": {}, "D1": {}},
+        "journeys": [
+            {"id": "j", "stages": ["D0", "A"], "allocation": "free"},
+            {"id": "k", "stages": ["D0", "B"], "allocation": "free"},
+            {"id": "m", "stages": ["D1", "B"], "allocation": "hard"},
+        ],
+    }
+    assert set(free_nodes(raw)) == {"D0"}
+    assert hard_nodes(raw) == {"D1"}
+
+
+def _shared_checkpoint_deck() -> dict:
+    """Both areas pass checkpoint c; only area_b's journey goes on to the east."""
+    raw = _deck()
+    raw["checkpoints"] = {"c": {"coordinates": hall._coords(_area_box((15.0, 5.0)))}}
+    raw["journeys_v2"] = [
+        {"id": "to_west", "sequence": ["c", "west"], "allocation": "free"},
+        {"id": "to_east", "sequence": ["c", "east"], "allocation": "free"},
+    ]
+    for name, journey in (("area_a", "to_west"), ("area_b", "to_east")):
+        raw["distributions"][name]["journey_weights"] = [
+            {"journey_id": journey, "weight": 1}
+        ]
+    return raw
+
+
+@pytest.mark.parametrize("mode", ["run_off", "run_on"])
+def test_free_ignores_exits_drawn_for_another_area_only(mode, tmp_path, monkeypatch):
+    raw = _shared_checkpoint_deck()
+    history, routes = _run(mode, raw, tmp_path, monkeypatch)
+    assert _exits(history) == {"west": WEST + EAST, "east": WEST + EAST}
+    assert routes == []
+
+
+def test_a_mix_with_free_is_refused_at_load(tmp_path):
+    raw = _deck("free")
+    raw["journeys_v2"][1]["allocation"] = "hard"
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(ValueError, match="area_a.*to_west.*to_east"):
+        load_scenario(str(path))
+
+
+@pytest.mark.parametrize("mode", ["run_off", "run_on"])
+def test_free_journeys_that_reach_no_exit_offer_none(mode, tmp_path, monkeypatch):
+    """area_a's journey stops at c, from where only area_b's goes to the east."""
+    raw = _shared_checkpoint_deck()
+    raw["journeys_v2"][0]["sequence"] = ["c"]
+    history, _ = _run(mode, raw, tmp_path, monkeypatch)
+    assert _exits(history) == {"east": WEST + EAST}

@@ -154,6 +154,7 @@ from .route_graph import (
     count_route_switches,
     end_look,
     evaluate_and_reroute,
+    free_nodes,
     hard_nodes,
     look_radius,
     looking,
@@ -164,7 +165,7 @@ from .route_graph import (
     stage_closed,
     terminal_exit,
     warn_unknown_routing_keys,
-    with_only_exit,
+    with_only_exits,
     with_rival_edges,
 )
 from .smoke_speed import ConstantExtinctionField, sample_accepts_free_speed
@@ -1580,7 +1581,8 @@ def _assign_initial_exit(
 
     rank_graph = graph if rival_graph is None else rival_graph
     allocated = wait_info.get("allocated_exit")
-    if allocated is None and rival_graph is not None:
+    # An agent of a free spawn area has ``only_exits`` and no exit to hold.
+    if allocated is None and rival_graph is not None and "only_exits" not in wait_info:
         allocated = terminal_exit(wait_info, graph.nodes)
     ranked = rank_routes(
         rank_graph,
@@ -2027,6 +2029,7 @@ def load_scenario(path: str) -> Scenario:
 
     check_journey_transitions(data)
     preference_nodes(data)
+    free_nodes(data)
     check_distribution_values(data)
     warn_unknown_parameter_keys(data)
     warn_unknown_scenario_keys(data)
@@ -2341,9 +2344,11 @@ def run_scenario(
         rival_graph: StageGraph | None = None
         rival_sources = preference_nodes(scenario.raw)
         # Agents of a hard spawn area are ranked on a graph per allocated exit
-        # that leads to that exit only.
+        # that leads to that exit only, those of a free one on a graph with the
+        # exits drawn for it.
         hard_sources = hard_nodes(scenario.raw)
-        hard_graphs: dict[str, StageGraph] = {}
+        free_sources = free_nodes(scenario.raw)
+        only_exits_graphs: dict[frozenset[str], StageGraph] = {}
         distribution_stage_configs: dict[str, dict[str, Any]] = {}
         reroute_debug_printed = False
         reroute_debug_samples = 0
@@ -2443,13 +2448,16 @@ def run_scenario(
 
             Rivals are visible from the spawn area of a preference node, which
             is the ranking source until the agent's origin moves on. An agent
-            with a hard allocation sees its own exit only, for the whole run.
+            with a hard allocation sees its own exit only, and one of a free
+            spawn area the exits drawn for that area, for the whole run.
             """
-            hard_exit = wait_info.get("hard_exit")
-            if hard_exit is not None and stage_graph is not None:
-                if hard_exit not in hard_graphs:
-                    hard_graphs[hard_exit] = with_only_exit(stage_graph, hard_exit)
-                return hard_graphs[hard_exit]
+            only_exits = wait_info.get("only_exits")
+            if only_exits is not None and stage_graph is not None:
+                if only_exits not in only_exits_graphs:
+                    only_exits_graphs[only_exits] = with_only_exits(
+                        stage_graph, only_exits
+                    )
+                return only_exits_graphs[only_exits]
             if rival_graph is None:
                 return None
             source = wait_info.get("current_origin") or wait_info.get(
@@ -2477,10 +2485,14 @@ def run_scenario(
             # A replayed or smoke-blind choice is made as in clear air.
             clear_air = smoke_blind or required_exit is not None
             spawn_time = simulation.elapsed_time()
-            if required_exit is None and wait_info.get("current_origin") in (
-                hard_sources
-            ):
-                wait_info["hard_exit"] = wait_info.get("allocated_exit")
+            spawn_node = wait_info.get("current_origin")
+            if spawn_node in free_sources:
+                wait_info["allocated_exit"] = None
+            if required_exit is None and spawn_node in free_sources:
+                wait_info["only_exits"] = free_sources[spawn_node]
+            hard_exit = wait_info.get("allocated_exit")
+            if required_exit is None and hard_exit and spawn_node in hard_sources:
+                wait_info["only_exits"] = frozenset({hard_exit})
             rival = _ranking_graph(wait_info)
             chosen = _assign_initial_exit(
                 agent_id,

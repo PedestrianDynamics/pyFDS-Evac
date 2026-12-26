@@ -445,6 +445,14 @@ weighted journeys send the agents of one spawn area to different exits, each
 agent holds the exit its own journey ends at. A journey that loops, or that
 leaves a branch open, allocates no exit.
 
+With `"allocation": "free"` the journeys only draw the routes
+([#1052](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/1052)). The
+agent takes the best-ranked exit among those the journeys of its spawn area
+reach, with and without rerouting, and no `allocation_preference` row is
+written. No rival edges are added, so an area whose journeys all reach one
+exit offers that exit only. A spawn area that mixes `free` with another
+allocation is refused.
+
 - **Rival.** When the journeys of a spawn area reach several exits, the rivals
   of an agent's exit are the others among them. When they reach one, a rival is
   an exit with an unobstructed direct route from the agent's spawn
@@ -455,7 +463,7 @@ leaves a branch open, allocates no exit.
   exits never block (`route_graph.py`, `preference_nodes`, `with_rival_edges`).
   An exit behind a journey checkpoint is not a rival.
 - **Which spawn areas.** Rival edges are added for a spawn area whose
-  transitions reach exactly one exit, when no journey through it is `hard` and
+  transitions reach exactly one exit, when no journey through it is `hard` or `free` and
   the deck has at least two exits. If one journey through the area is `hard`, the
   whole area is hard.
 - **Where rivals are visible.** Rival edges start at the spawn node. They are

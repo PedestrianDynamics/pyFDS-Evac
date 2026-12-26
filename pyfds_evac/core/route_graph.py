@@ -603,11 +603,14 @@ def _wire_by_type(
 
 ALLOCATION_PREFERENCE = "preference"
 ALLOCATION_HARD = "hard"
-_ALLOCATIONS = (ALLOCATION_PREFERENCE, ALLOCATION_HARD)
+ALLOCATION_FREE = "free"
+_ALLOCATIONS = (ALLOCATION_PREFERENCE, ALLOCATION_HARD, ALLOCATION_FREE)
 
 
 def journey_allocation(journey: Mapping[str, Any]) -> str:
     """How binding a journey's exit is: ``"preference"`` (default) or ``"hard"``.
+
+    ``"free"`` allocates no exit: the journey only draws the routes.
 
     Raises ValueError naming the journey for any other value.
     """
@@ -641,7 +644,7 @@ def preference_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
     """Spawn areas whose agents hold their journey's exit as a preference.
 
     A spawn area qualifies when its transitions reach exactly one exit, no
-    journey through it is ``"allocation": "hard"``, and the deck has a second
+    journey through it is ``"hard"`` or ``"free"``, and the deck has a second
     exit to prefer. Raises ValueError for an invalid ``allocation`` value on
     any journey, whatever the deck.
     """
@@ -656,7 +659,7 @@ def preference_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
         through = [
             a for j, a in zip(journeys, allocations) if dist_id in j.get("stages", [])
         ]
-        if not through or ALLOCATION_HARD in through:
+        if not through or {ALLOCATION_HARD, ALLOCATION_FREE} & set(through):
             continue
         if len(_reachable_exits(dist_id, transitions, exits)) == 1:
             nodes.add(dist_id)
@@ -675,6 +678,36 @@ def hard_nodes(raw: Mapping[str, Any]) -> frozenset[str]:
         for dist_id in raw.get("distributions") or {}
         if any(dist_id in stages for stages in hard)
     )
+
+
+def free_nodes(raw: Mapping[str, Any]) -> dict[str, frozenset[str]]:
+    """Spawn areas with ``"allocation": "free"`` journeys, and the exits drawn.
+
+    The exits are those the area's own journeys reach, not those another
+    area's journey reaches from a shared checkpoint. Raises ValueError for a
+    spawn area that mixes ``free`` with another allocation.
+    """
+    journeys = [j for j in raw.get("journeys") or [] if isinstance(j, Mapping)]
+    transitions = [t for t in raw.get("transitions") or [] if isinstance(t, Mapping)]
+    exits = raw.get("exits") or {}
+    nodes = {}
+    for dist_id in raw.get("distributions") or {}:
+        through = {
+            str(j.get("id")): journey_allocation(j)
+            for j in journeys
+            if dist_id in j.get("stages", [])
+        }
+        if ALLOCATION_FREE not in through.values():
+            continue
+        if set(through.values()) != {ALLOCATION_FREE}:
+            raise ValueError(
+                f"Spawn area {dist_id!r} mixes 'allocation': 'free' with another "
+                f"allocation: {through}. Set 'free' on all of its journeys or on "
+                "none."
+            )
+        own = [t for t in transitions if str(t.get("journey_id")) in through]
+        nodes[dist_id] = frozenset(_reachable_exits(dist_id, own, exits))
+    return nodes
 
 
 def allocated_exit(
@@ -698,13 +731,13 @@ def allocated_exit(
     return stage
 
 
-def with_only_exit(graph: StageGraph, exit_id: str) -> StageGraph:
-    """A copy of *graph* without the exits other than *exit_id*.
+def with_only_exits(graph: StageGraph, exit_ids: Iterable[str]) -> StageGraph:
+    """A copy of *graph* without the exits other than *exit_ids*.
 
     The nodes go too, not only the edges into them: an agent that knows such
     an exit could otherwise wander or return to it. *graph* is left as it is.
     """
-    others = {e for e in graph.exit_nodes() if e != exit_id}
+    others = set(graph.exit_nodes()) - set(exit_ids)
     nodes = {k: node for k, node in graph.nodes.items() if k not in others}
     edges = {
         src: [e for e in out if e.target not in others]
