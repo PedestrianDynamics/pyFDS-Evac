@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a spawn area or on none. The Schröder 2015 route decks and the T-junction
   `config_initial_pre*` decks set it and keep their published results.
 
+- The Schröder 2015 study page compares the route result on the C/VM2
+  sensitivity fire with the PVC main fire: `gate` moves agents to exit E on
+  both, by 0.147 and 0.177 of the crowd (#1013).
+
 ### Fixed
 
 - The exit a journey allocates belongs to the agent, not to the spawn area

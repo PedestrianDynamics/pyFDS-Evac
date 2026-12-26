@@ -139,8 +139,10 @@ species of the New Zealand C/VM2 pre-flashover design fire (α = 0.0469
 kW/s², soot yield 0.07, CO yield 0.04 kg/kg, 20 MJ/kg; see
 [Design fires](/fundamentals/design-fires.md#fires-used-in-pyfds-evac-studies)).
 It is a sensitivity case for
-[#419](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/419). It has
-an FDS run but no evacuation runs: no number on this page comes from it.
+[#419](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/419). Its
+evacuation runs are compared with the main fire in
+[A regulatory fire instead of ours](#a-regulatory-fire-instead-of-ours); no
+other number on this page comes from it.
 Its hottest Room 3 thermocouple reaches 276 °C, below C/VM2's 500 °C
 flashover criterion, so its pre-flashover yields hold for the whole run.
 
@@ -471,6 +473,42 @@ The background is the 2.8 m slice at 165 s, for display only. Routing used
 the 1.6 m slice.
 
 {{< /details >}}
+
+### A regulatory fire instead of ours
+
+The main fire is our own choice. To see how much of the route result
+depends on it, the same crowd, seeds and routers were run on the C/VM2 fire
+`a047_cvm2_h40` ([#1013](https://github.com/PedestrianDynamics/pyFDS-Evac/issues/1013)).
+The outcomes and the reading below were written down before the first
+evacuation run on that fire. Both fires were run at `e0b3951b`, so the main-fire
+numbers differ slightly from the tables above (gate 0.697 here, 0.702 there).
+
+| Fire | Arm | E share | ΔE against smoke-blind (95 % CI) | Inside at 400 s, per run | Largest gas FED | Smallest smoke speed factor |
+|---|---|---|---|---|---|---|
+| C/VM2 | smoke-blind | 0.520 | 0 | 0 | 0.023 | no effect |
+| C/VM2 | gate | 0.666 | +0.147 (+0.110, +0.183) | 0 | 0.027 | 0.32 |
+| C/VM2 | additive | 0.490 | −0.030 (−0.036, −0.025), below 0.048 | 0 | 0.027 | 0.35 |
+| PVC (main) | smoke-blind | 0.520 | 0 | 0 | 0.069 | no effect |
+| PVC (main) | gate | 0.697 | +0.177 (+0.135, +0.219) | 2–9 | 0.097 | 0.10 (floor) |
+| PVC (main) | additive | 0.507 | −0.014 (−0.020, −0.007), below 0.048 | 2–9 | 0.097 | 0.10 (floor) |
+
+Mean of 10 seeds for the shares; the FED and the speed factor are the
+extremes over all agents and seeds.
+
+- **The direction of the gate result holds.** On both fires `gate` moves
+  agents to exit E by more than the 0.048 threshold.
+- **Its size is not shown to be equal.** The shift is smaller on the C/VM2
+  fire by 0.030 (paired by seed, 95 % CI 0.011 to 0.050). The interval
+  reaches just past 0.048, so an equal size was not established.
+- **`additive` stays below the threshold on both fires.**
+- **The exposure depends strongly on the fire.** The largest FED is 3.6 times
+  higher on the PVC fire. There the walking speed drops to its floor and 2
+  to 9 agents are still inside at 400 s; on the C/VM2 fire everyone is out
+  after 307–392 s.
+
+There is one FDS run per fire, so the intervals cover the crowd and not the
+fire. The fires differ in soot, CO and fuel together, so the comparison does
+not isolate the effect of soot.
 
 ## How far to trust the numbers
 
