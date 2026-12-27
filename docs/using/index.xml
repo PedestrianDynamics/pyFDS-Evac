@@ -4104,13 +4104,13 @@ title="Copy code"
 &lt;td>&lt;code>sequence&lt;/code>&lt;/td>
 &lt;td>&lt;code>journeys_v2[]&lt;/code>&lt;/td>
 &lt;td>required&lt;/td>
-&lt;td>Checkpoint and exit ids in walking order, without the start area. An entry without an &lt;code>id&lt;/code> or with an empty &lt;code>sequence&lt;/code> is ignored.&lt;/td>
+&lt;td>Checkpoint and exit ids in walking order, without the start area. Each id may occur once: for a second visit, add a checkpoint with the same coordinates and another id. An exit can only be the last stage. A journey that breaks these rules or names an unknown id stops the load with a &lt;code>ValueError&lt;/code> if a start area uses it. An entry without an &lt;code>id&lt;/code> or with an empty &lt;code>sequence&lt;/code> is ignored.&lt;/td>
 &lt;/tr>
 &lt;tr>
 &lt;td>&lt;code>journey_weights[].journey_id&lt;/code>, &lt;code>.weight&lt;/code>&lt;/td>
 &lt;td>&lt;code>distributions.&amp;lt;id&amp;gt;&lt;/code>&lt;/td>
 &lt;td>none&lt;/td>
-&lt;td>The journeys a start area uses and their weights. The weights of one start area are normalised to shares.&lt;/td>
+&lt;td>The journeys a start area uses and their weights. The weights of one start area are normalised to shares. A weight for a journey that &lt;code>journeys_v2&lt;/code> does not define stops the load with a &lt;code>ValueError&lt;/code>; an entry without a positive weight is skipped.&lt;/td>
 &lt;/tr>
 &lt;tr>
 &lt;td>&lt;code>loop&lt;/code>&lt;/td>
