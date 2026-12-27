@@ -59,6 +59,17 @@ def test_an_unknown_stage_is_refused(tmp_path):
         _load(tmp_path, _deck(["nope", RIGHT]))
 
 
+def test_an_exit_before_the_end_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="'j' goes on after the exit 'left'"):
+        _load(tmp_path, _deck([A, LEFT, B, RIGHT]))
+
+
+def test_checkpoints_under_their_old_key_are_known(tmp_path):
+    deck = _deck([A, B, RIGHT])
+    deck["waiting_polygons"] = deck.pop("checkpoints")
+    _load(tmp_path, deck)
+
+
 def test_a_weight_for_an_unknown_journey_is_refused(tmp_path):
     deck = _deck([A, RIGHT], [{"journey_id": "k", "weight": 100}])
     with pytest.raises(ValueError, match="'start'.*'k', which journeys_v2 does not"):

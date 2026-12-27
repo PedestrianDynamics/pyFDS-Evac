@@ -67,7 +67,7 @@ format is shared; how the agents walk (route choice, rerouting, smoke, FED) is p
 | Key | Where | Default | Effect |
 |---|---|---|---|
 | `id`, `name`, `color` | `journeys_v2[]` | `id` required | `id` is what `journey_weights` names. `name` and `color` are for the app. |
-| `sequence` | `journeys_v2[]` | required | Checkpoint and exit ids in walking order, without the start area. Each id may occur once: for a second visit, add a checkpoint with the same coordinates and another id. A repeated or unknown id in a journey that a start area uses stops the load with a `ValueError`. An entry without an `id` or with an empty `sequence` is ignored. |
+| `sequence` | `journeys_v2[]` | required | Checkpoint and exit ids in walking order, without the start area. Each id may occur once: for a second visit, add a checkpoint with the same coordinates and another id. An exit can only be the last stage. A journey that breaks these rules or names an unknown id stops the load with a `ValueError` if a start area uses it. An entry without an `id` or with an empty `sequence` is ignored. |
 | `journey_weights[].journey_id`, `.weight` | `distributions.<id>` | none | The journeys a start area uses and their weights. The weights of one start area are normalised to shares. A weight for a journey that `journeys_v2` does not define stops the load with a `ValueError`; an entry without a positive weight is skipped. |
 | `loop` | `journeys_v2[]` | `false` | pyFDS-Evac key, unknown to the app. With `true`, the sequence repeats: after its last stage the agent walks back to the first and goes on. Use it for a patrol that never ends. |
 | `allocation` | `journeys_v2[]` | `"preference"` | See [`allocation`](#journeys-allocation). |

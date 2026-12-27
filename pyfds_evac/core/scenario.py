@@ -1920,7 +1920,8 @@ def _check_journey_weights(data: dict[str, Any]) -> None:
         for j in data.get("journeys_v2") or []
         if isinstance(j, dict) and j.get("id")
     }
-    stages = {*(data.get("checkpoints") or {}), *(data.get("exits") or {})}
+    checkpoints = data.get("checkpoints") or data.get("waiting_polygons") or {}
+    exits = data.get("exits") or {}
     used = [
         (dist_id, entry.get("journey_id"))
         for dist_id, dist in (data.get("distributions") or {}).items()
@@ -1933,15 +1934,21 @@ def _check_journey_weights(data: dict[str, Any]) -> None:
                 f"Start area {dist_id!r}: journey_weights names the journey "
                 f"{jid!r}, which journeys_v2 does not define."
             )
-        _check_sequence(jid, journeys[jid] or [], stages)
+        _check_sequence(jid, journeys[jid] or [], checkpoints, exits)
 
 
-def _check_sequence(jid: str, sequence: list[str], stages: set[str]) -> None:
-    unknown = [stage for stage in sequence if stage not in stages]
+def _check_sequence(jid: str, sequence: list[str], checkpoints, exits) -> None:
+    unknown = [s for s in sequence if s not in checkpoints and s not in exits]
     if unknown:
         raise ValueError(
             f"Journey {jid!r} names {', '.join(map(repr, unknown))}, which is "
             "neither a checkpoint nor an exit of the scenario."
+        )
+    early = [stage for stage in sequence[:-1] if stage in exits]
+    if early:
+        raise ValueError(
+            f"Journey {jid!r} goes on after the exit {early[0]!r}, where its "
+            "agents leave. End the sequence at its first exit."
         )
     repeated = [stage for stage, n in Counter(sequence).items() if n > 1]
     if repeated:
