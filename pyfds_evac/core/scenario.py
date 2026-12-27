@@ -24,6 +24,7 @@ import os
 import pathlib
 import sqlite3
 import tempfile
+from collections import Counter
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
@@ -1904,6 +1905,53 @@ def _legacy_journey(dist_id, entry, sequences, allocations, loops, used_ids):
     return legacy
 
 
+def _check_journey_weights(data: dict[str, Any]) -> None:
+    """Raise when a start area's journey cannot be walked as written.
+
+    An agent looks up its next stage by the stage it stands on, so a stage
+    may occur once per sequence. Entries the loader skips anyway (no usable
+    weight, a journey with an empty sequence) are not checked, and neither
+    is a deck with old ``journeys``, which the loader reads instead.
+    """
+    if data.get("journeys"):
+        return
+    journeys = {
+        j["id"]: j.get("sequence")
+        for j in data.get("journeys_v2") or []
+        if isinstance(j, dict) and j.get("id")
+    }
+    stages = {*(data.get("checkpoints") or {}), *(data.get("exits") or {})}
+    used = [
+        (dist_id, entry.get("journey_id"))
+        for dist_id, dist in (data.get("distributions") or {}).items()
+        for entry in dist.get("journey_weights") or []
+        if _usable_weight(entry) is not None
+    ]
+    for dist_id, jid in used:
+        if jid not in journeys:
+            raise ValueError(
+                f"Start area {dist_id!r}: journey_weights names the journey "
+                f"{jid!r}, which journeys_v2 does not define."
+            )
+        _check_sequence(jid, journeys[jid] or [], stages)
+
+
+def _check_sequence(jid: str, sequence: list[str], stages: set[str]) -> None:
+    unknown = [stage for stage in sequence if stage not in stages]
+    if unknown:
+        raise ValueError(
+            f"Journey {jid!r} names {', '.join(map(repr, unknown))}, which is "
+            "neither a checkpoint nor an exit of the scenario."
+        )
+    repeated = [stage for stage, n in Counter(sequence).items() if n > 1]
+    if repeated:
+        raise ValueError(
+            f"Journey {jid!r} visits {', '.join(map(repr, repeated))} more than "
+            "once, so the stage after it is ambiguous. Give the later visit its "
+            "own checkpoint with the same coordinates and another id."
+        )
+
+
 def _migrate_journeys_v2(data: dict[str, Any]) -> None:
     """Backfill legacy ``journeys``/``transitions`` from the editor's ``journeys_v2``.
 
@@ -2024,6 +2072,7 @@ def load_scenario(path: str) -> Scenario:
                 raise ValueError(f"ZIP contains no WKT file. Found: {names}")
             walkable_wkt = zf.read(wkt_name).decode("utf-8").strip()
 
+    _check_journey_weights(data)
     _migrate_journeys_v2(data)
     from .simulation_init import check_journey_transitions
 

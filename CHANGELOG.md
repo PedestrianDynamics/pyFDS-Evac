@@ -30,6 +30,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A journey that cannot be walked as written now stops the load with an
+  error: a `sequence` that names a stage twice or an unknown stage, and a
+  `journey_weights` entry for a journey that is not defined. Before, agents
+  skipped stages or walked to the nearest exit without a message.
+
 - The exit a journey allocates belongs to the agent, not to the spawn area
   (#1050). When the journeys of one spawn area ended at different exits, the
   allocation was dropped at spawn and the exits were those of a deck without
